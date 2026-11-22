@@ -37,14 +37,6 @@
                     <!-- Navegación administrativa -->
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               th:href="@{/inicio}"
-                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
-                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">
-                                Inicio
-                            </a>
-                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link"
@@ -131,11 +123,7 @@
                 </button>
                 <div class="collapse navbar-collapse" id="menuCliente">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/inicio}"
-                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
-                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">Inicio</a>
-                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" th:href="@{/servicios}"
                                th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
@@ -183,11 +171,7 @@
                 </button>
                 <div class="collapse navbar-collapse" id="menuTecnico">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/inicio}"
-                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
-                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">Inicio</a>
-                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" th:href="@{/servicios}"
                                th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"

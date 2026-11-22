@@ -12,583 +12,551 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
               rel="stylesheet">
+        <link rel="stylesheet" th:href="@{/css/tecnitrack.css}">
     </head>
 
-    <body class="bg-light">
+    <body class="tt-app">
 
-        <!-- Encabezado para administradores -->
-        <!-- Encabezado para administradores -->
-        <header sec:authorize="hasRole('Administrador')"
-                th:replace="~{general/fragmentos :: headerAdmin('inicio')}">
-        </header>
-
-        <!-- Encabezado reutilizable del cliente -->
-        <header sec:authorize="hasRole('Cliente')"
-                th:replace="~{general/fragmentos :: headerCliente('inicio')}">
-        </header>
-
-        <!-- Encabezado reutilizable del técnico -->
-        <header sec:authorize="hasRole('Tecnico')"
-                th:replace="~{general/fragmentos :: headerTecnico('inicio')}">
-        </header>
-
-        <main class="container py-5">
-
-
-
-            <div class="mb-4">
-                <h2>Bienvenido a TecniTrack</h2>
-
-                <p class="text-muted">
-                    Usuario conectado:
-                    <strong th:text="${correo}">usuario@correo.com</strong>
-                </p>
-
-                <p sec:authorize="hasRole('Administrador')"
-                   class="text-muted">
-                    Consultá el estado general del taller y supervisá
-                    las operaciones de TecniTrack.
-                </p>
-
-                <p sec:authorize="!hasRole('Administrador')"
-                   class="text-muted">
-                    Seleccioná una opción para continuar.
-                </p>
-
-            </div>
-
-            <!-- PANEL CLIENTE -->
-            <section sec:authorize="hasRole('Cliente')">
-
-                <h4 class="mb-3">Panel de cliente</h4>
-
-                <div class="row g-3">
-
-                    <div class="col-md-4">
-                        <div class="card shadow-sm h-100">
-                            <div class="card-body">
-                                <h5>Nueva solicitud</h5>
-                                <p class="text-muted">
-                                    Registrá un equipo para reparación.
-                                </p>
-                                <a th:href="@{/cliente/solicitudes/nueva}"
-                                   class="btn btn-primary">
-                                    Registrar solicitud
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="card shadow-sm h-100">
-                            <div class="card-body">
-                                <h5>Mis solicitudes</h5>
-                                <p class="text-muted">
-                                    Consultá el estado de tus equipos.
-                                </p>
-                                <a th:href="@{/cliente/solicitudes/mis-solicitudes}"
-                                   class="btn btn-primary">
-                                    Ver solicitudes
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="card shadow-sm h-100">
-                            <div class="card-body">
-                                <h5>Mi perfil</h5>
-                                <p class="text-muted">
-                                    Consultá y actualizá tus datos.
-                                </p>
-                                <a th:href="@{/usuario/perfil}"
-                                   class="btn btn-primary">
-                                    Ir a mi perfil
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
+        <!-- Navegación lateral exclusiva del administrador -->
+        <div class="tt-layout">
+            <aside sec:authorize="hasRole('Administrador')" class="tt-sidebar">
+                <div>
+                    <a class="tt-brand" th:href="@{/inicio}">⌘ TecniTrack</a>
+                    <div class="tt-sidebar-subtitle mt-1">Administrador</div>
                 </div>
-                <!-- Acceso a citas del cliente -->
-                <div class="row g-3 mt-1">
-                    <div class="col-md-4">
-                        <div class="card shadow-sm h-100">
-                            <div class="card-body">
-                                <h5>Mis citas</h5>
-                                <p class="text-muted">Solicitá una cita para entregar o retirar equipos.</p>
-                                <a th:href="@{/cliente/citas}" class="btn btn-primary">Gestionar mis citas</a>
-                            </div>
-                        </div>
-                    </div>
+                <nav class="tt-nav" aria-label="Menú de administración">
+                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">Inicio</a>
+                    <a class="tt-nav-link" th:href="@{/admin/ordenes/resumen}">Órdenes</a>
+                    <a class="tt-nav-link" th:href="@{/admin/recepciones}">Recepciones</a>
+                    <a class="tt-nav-link" th:href="@{/admin/usuarios}">Usuarios</a>
+                    <a class="tt-nav-link" th:href="@{/admin/servicios}">Servicios</a>
+                    <a class="tt-nav-link" th:href="@{/admin/citas}">Citas</a>
+                    <a class="tt-nav-link" th:href="@{/admin/valoraciones}">Valoraciones</a>
+                </nav>
+                <div class="tt-sidebar-footer">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                    </form>
                 </div>
-            </section>
-
-            <!-- PANEL ADMINISTRADOR -->
-            <section sec:authorize="hasRole('Administrador')">
-
-                <div class="mb-4">
-                    <h4 class="fw-bold">Panel de administrador</h4>
-                    <p class="text-muted">
-                        Resumen general de las operaciones de TecniTrack.
-                    </p>
+            </aside>
+            <!-- Menús laterales por rol -->
+            <aside sec:authorize="hasRole('Tecnico')" class="tt-sidebar tt-role-sidebar">
+                <div>
+                    <a class="tt-brand" th:href="@{/inicio}">⌘ TecniTrack</a>
+                    <div class="tt-sidebar-subtitle mt-1">Panel del técnico</div>
                 </div>
+                <nav class="tt-nav" aria-label="Menú del técnico">
+                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">⌂ Inicio</a>
+                    <a class="tt-nav-link" th:href="@{/tecnico/ordenes}">▤ Mis órdenes</a>
+                    <a class="tt-nav-link" th:href="@{/tecnico/citas}">▦ Gestión de citas</a>
+                    <a class="tt-nav-link" th:href="@{/servicios}">◇ Servicios</a>
+                </nav>
+                <div class="tt-sidebar-footer">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                    </form>
+                </div>
+            </aside>
+            <aside sec:authorize="hasRole('Cliente')" class="tt-sidebar tt-role-sidebar">
+                <div>
+                    <a class="tt-brand" th:href="@{/inicio}">⌘ TecniTrack</a>
+                    <div class="tt-sidebar-subtitle mt-1">Panel del cliente</div>
+                </div>
+                <nav class="tt-nav" aria-label="Menú del cliente">
+                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">⌂ Inicio</a>
+                    <a class="tt-nav-link" th:href="@{/cliente/solicitudes/nueva}">＋ Nueva solicitud</a>
+                    <a class="tt-nav-link" th:href="@{/cliente/solicitudes/mis-solicitudes}">▤ Mis solicitudes</a>
+                    <a class="tt-nav-link" th:href="@{/cliente/citas}">▦ Mis citas</a>
+                    <a class="tt-nav-link" th:href="@{/usuario/perfil}">◉ Mi perfil</a>
+                    <a class="tt-nav-link" th:href="@{/servicios}">◇ Servicios</a>
+                </nav>
+                <div class="tt-sidebar-footer">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                    </form>
+                </div>
+            </aside>
+            <div class="tt-content-shell">
+                <main class="tt-main">
 
-                <div class="row g-4">
 
+                    <!-- Encabezado moderno del administrador -->
+                    <section sec:authorize="hasRole('Administrador')"
+                             class="mb-4">
 
-                    <!-- Usuarios activos -->
-                    <div class="col-md-6 col-lg-3">
+                        <div class="d-flex justify-content-between
+                             align-items-center flex-wrap gap-3">
 
-                        <button type="button"
-                                class="card border-0 shadow-sm h-100 w-100 text-start"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalUsuarios"
-                                style="cursor: pointer;">
-
-                            <div class="card-body p-4">
-
-                                <p class="text-muted mb-2">
-                                    Usuarios activos
+                            <div>
+                                <p class="text-uppercase fw-semibold mb-1"
+                                   style="color: #7770D9; font-size: 12px;">
+                                    Panel de control
                                 </p>
 
-                                <h2 class="fw-bold text-primary mb-0"
-                                    th:text="${usuariosActivos}">
-                                    0
+                                <h2 class="fw-bold mb-2"
+                                    style="color: #171D35;">
+                                    Resumen general
                                 </h2>
 
-                                <small class="text-muted">
-
-                                </small>  
-                            </div>
-
-                        </button>
-
-                    </div>
-
-
-                    <!-- Total de órdenes -->
-                    <div class="col-md-6 col-lg-3">
-                        <button type="button"
-                                class="card border-0 shadow-sm h-100 w-100 text-start"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalTodasOrdenes"
-                                style="cursor: pointer;">
-                            <div class="card-body p-4">
-                                <p class="text-muted mb-2">Total de órdenes</p>
-                                <h2 class="fw-bold mb-0"
-                                    th:text="${totalOrdenes}">0</h2>
-                                <small class="text-muted">
-
-                                </small>
-                            </div>
-                        </button>
-                    </div>
-
-                    <!-- Órdenes por recibir -->
-                    <div class="col-md-6 col-lg-3">
-                        <button type="button"
-                                class="card border-0 shadow-sm h-100 w-100 text-start"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalPorRecibir"
-                                style="cursor: pointer;">
-                            <div class="card-body p-4">
-                                <p class="text-muted mb-2">Por recibir</p>
-                                <h2 class="fw-bold text-warning mb-0"
-                                    th:text="${ordenesPorRecibir}">0</h2>
-                                <small class="text-muted">
-
-                                </small>
-                            </div>
-                        </button>
-                    </div>
-
-                    <!-- Órdenes recibidas -->
-                    <div class="col-md-6 col-lg-3">
-                        <button type="button"
-                                class="card border-0 shadow-sm h-100 w-100 text-start"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalRecibidas"
-                                style="cursor: pointer;">
-                            <div class="card-body p-4">
-                                <p class="text-muted mb-2">Recibidas</p>
-                                <h2 class="fw-bold text-success mb-0"
-                                    th:text="${ordenesRecibidas}">0</h2>
-                                <small class="text-muted">
-
-                                </small>
-                            </div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Acceso a estadísticas de satisfacción -->
-                <div class="row g-4 mt-1">
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold">★ Estadísticas de satisfacción</h5>
-                                <p class="text-muted">
-                                    Consultá las calificaciones, el promedio de satisfacción
-                                    y las opiniones de los clientes.
+                                <p class="text-muted mb-0">
+                                    Supervisá las operaciones de TecniTrack
+                                    desde un solo lugar.
                                 </p>
-                                <a th:href="@{/admin/valoraciones}"
-                                   class="btn btn-outline-primary">
-                                    Ver estadísticas
-                                </a>
+                            </div>
+
+                            <div class="bg-white rounded-3 shadow-sm
+                                 px-4 py-3">
+                                <div class="fw-semibold"
+                                     style="color: #171D35;">
+                                    Administrador
+                                </div>
+                                <small class="text-muted">
+                                    Sesión activa
+                                </small>
+                            </div>
+
+                        </div>
+                    </section>
+
+
+                    <!-- Encabezado para clientes y técnicos -->
+                    <section sec:authorize="hasAnyRole('Cliente', 'Tecnico')" class="tt-role-heading mb-4">
+                        <div>
+                            <p class="tt-role-eyebrow mb-1">PANEL DE CONTROL</p>
+                            <h1 class="tt-page-title mb-2"
+                                sec:authorize="hasRole('Cliente')">Bienvenido a TecniTrack</h1>
+                            <h1 class="tt-page-title mb-2"
+                                sec:authorize="hasRole('Tecnico')">Mi espacio de trabajo</h1>
+                            <p class="tt-page-subtitle mb-0">Gestioná tus actividades desde un solo lugar.</p>
+                        </div>
+                        <div class="tt-session-card">
+                            <span class="tt-session-dot" aria-hidden="true"></span>
+                            <div>
+                                <strong sec:authorize="hasRole('Cliente')">Cliente</strong>
+                                <strong sec:authorize="hasRole('Tecnico')">Técnico</strong>
+                                <small class="d-block text-muted" th:text="${correo}">usuario@correo.com</small>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </section>
 
-                <!-- MODAL USUARIOS ACTIVOS -->
-                <div class="modal fade"
-                     id="modalUsuarios"
-                     tabindex="-1"
-                     aria-labelledby="tituloModalUsuarios"
-                     aria-hidden="true">
+                    <!-- PANEL CLIENTE -->
+                    <section sec:authorize="hasRole('Cliente')" class="tt-role-dashboard">
+                        <div class="tt-role-section-heading mb-3">
+                            <h2>Accesos rápidos</h2>
+                            <p>Todo lo que necesitás para dar seguimiento a tus reparaciones.</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">＋</span>
+                                    <h3 class="tt-role-card-title">Nueva solicitud</h3>
+                                    <p class="tt-role-card-description">Registrá un equipo para reparación.</p>
+                                    <a class="tt-role-action" th:href="@{/cliente/solicitudes/nueva}">Registrar solicitud <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">▤</span>
+                                    <h3 class="tt-role-card-title">Mis solicitudes</h3>
+                                    <p class="tt-role-card-description">Consultá el estado de tus equipos.</p>
+                                    <a class="tt-role-action" th:href="@{/cliente/solicitudes/mis-solicitudes}">Ver solicitudes <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">◉</span>
+                                    <h3 class="tt-role-card-title">Mi perfil</h3>
+                                    <p class="tt-role-card-description">Consultá y actualizá tus datos.</p>
+                                    <a class="tt-role-action" th:href="@{/usuario/perfil}">Ir a mi perfil <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--green" aria-hidden="true">▦</span>
+                                    <h3 class="tt-role-card-title">Mis citas</h3>
+                                    <p class="tt-role-card-description">Solicitá una cita para entregar o retirar equipos.</p>
+                                    <a class="tt-role-action" th:href="@{/cliente/citas}">Gestionar mis citas <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
 
-                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <!-- PANEL ADMINISTRADOR -->
+                    <section sec:authorize="hasRole('Administrador')" class="tt-admin-dashboard">
 
-                        <div class="modal-content">
+                        <div class="row g-4">
 
-                            <div class="modal-header">
-                                <h5 class="modal-title fw-bold"
-                                    id="tituloModalUsuarios">
-                                    Usuarios activos
-                                </h5>
 
+                            <!-- Usuarios activos: conserva su ventana emergente -->
+                            <div class="col-md-6 col-xl-3">
                                 <button type="button"
-                                        class="btn-close"
-                                        data-bs-dismiss="modal"
-                                        aria-label="Cerrar">
+                                        class="tt-stat-card tt-stat-violet w-100 h-100 text-start"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalUsuarios"
+                                        aria-label="Ver detalle de usuarios activos">
+                                    <span class="tt-stat-icon" aria-hidden="true">&#128101;</span>
+                                    <span class="tt-stat-label">Usuarios activos</span>
+                                    <span class="tt-stat-value" th:text="${usuariosActivos}">0</span>
+                                    <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
                                 </button>
                             </div>
 
-                            <div class="modal-body p-4">
+                            <!-- Total de órdenes: conserva su ventana emergente -->
+                            <div class="col-md-6 col-xl-3">
+                                <button type="button"
+                                        class="tt-stat-card tt-stat-peach w-100 h-100 text-start"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalTodasOrdenes"
+                                        aria-label="Ver detalle de total de órdenes">
+                                    <span class="tt-stat-icon" aria-hidden="true">&#128203;</span>
+                                    <span class="tt-stat-label">Total de órdenes</span>
+                                    <span class="tt-stat-value" th:text="${totalOrdenes}">0</span>
+                                    <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
+                                </button>
+                            </div>
 
-                                <p class="text-muted">
-                                    Total de usuarios activos registrados
-                                    en TecniTrack.
-                                </p>
+                            <!-- Por recibir: conserva su ventana emergente -->
+                            <div class="col-md-6 col-xl-3">
+                                <button type="button"
+                                        class="tt-stat-card tt-stat-amber w-100 h-100 text-start"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalPorRecibir"
+                                        aria-label="Ver detalle de por recibir">
+                                    <span class="tt-stat-icon" aria-hidden="true">&#128230;</span>
+                                    <span class="tt-stat-label">Por recibir</span>
+                                    <span class="tt-stat-value" th:text="${ordenesPorRecibir}">0</span>
+                                    <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
+                                </button>
+                            </div>
 
-                                <h2 class="fw-bold text-primary"
-                                    th:text="${usuariosActivos}">
-                                    0
-                                </h2>
+                            <!-- Recibidas: conserva su ventana emergente -->
+                            <div class="col-md-6 col-xl-3">
+                                <button type="button"
+                                        class="tt-stat-card tt-stat-green w-100 h-100 text-start"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalRecibidas"
+                                        aria-label="Ver detalle de recibidas">
+                                    <span class="tt-stat-icon" aria-hidden="true">&#10003;</span>
+                                    <span class="tt-stat-label">Recibidas</span>
+                                    <span class="tt-stat-value" th:text="${ordenesRecibidas}">0</span>
+                                    <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estadísticas de satisfacción -->
+                        <div class="row g-4 mt-1">
+                            <div class="col-12 col-lg-6 col-xl-5">
+                                <div class="tt-satisfaction-card h-100">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <span class="tt-satisfaction-icon" aria-hidden="true">&#9733;</span>
+                                        <div class="flex-grow-1">
+                                            <p class="tt-section-eyebrow mb-1">EXPERIENCIA DEL CLIENTE</p>
+                                            <h5 class="fw-bold mb-2">Estadísticas de satisfacción</h5>
+                                            <p class="tt-satisfaction-description mb-3">
+                                                Consultá las calificaciones, el promedio de satisfacción
+                                                y las opiniones de los clientes.
+                                            </p>
+                                            <a th:href="@{/admin/valoraciones}" class="tt-satisfaction-link">
+                                                Ver estadísticas <span aria-hidden="true">&rarr;</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODAL USUARIOS ACTIVOS -->
+                        <div class="modal fade"
+                             id="modalUsuarios"
+                             tabindex="-1"
+                             aria-labelledby="tituloModalUsuarios"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold"
+                                            id="tituloModalUsuarios">
+                                            Usuarios activos
+                                        </h5>
+
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Cerrar">
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body p-4">
+
+                                        <p class="text-muted">
+                                            Total de usuarios activos registrados
+                                            en TecniTrack.
+                                        </p>
+
+                                        <h2 class="fw-bold text-primary"
+                                            th:text="${usuariosActivos}">
+                                            0
+                                        </h2>
 
 
-                                <!-- Tabla de usuarios activos -->
-                                <div class="table-responsive mt-4"
-                                     th:if="${!#lists.isEmpty(listaUsuariosActivos)}">
+                                        <!-- Tabla de usuarios activos -->
+                                        <div class="table-responsive mt-4"
+                                             th:if="${!#lists.isEmpty(listaUsuariosActivos)}">
 
-                                    <table class="table table-hover align-middle">
+                                            <table class="table table-hover align-middle">
 
-                                        <thead class="table-light">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Nombre</th>
+                                                        <th>Correo electrónico</th>
+                                                        <th>Rol</th>
+                                                        <th>Estado</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr th:each="usuario : ${listaUsuariosActivos}">
+
+                                                        <td th:text="${usuario.nombre}">
+                                                            Nombre
+                                                        </td>
+
+                                                        <td th:text="${usuario.correo}">
+                                                            correo@ejemplo.com
+                                                        </td>
+
+                                                        <td th:text="${usuario.rol.nombre}">
+                                                            Rol
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="badge bg-success">
+                                                                Activo
+                                                            </span>
+                                                        </td>
+
+                                                    </tr>
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                        <!-- Mensaje si no hay usuarios activos -->
+                                        <div th:if="${#lists.isEmpty(listaUsuariosActivos)}"
+                                             class="alert alert-light border mt-3 mb-0">
+
+                                            No hay usuarios activos registrados.
+
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cerrar
+                                        </button>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- MODAL: TODAS LAS ÓRDENES -->
+                        <div class="modal fade" id="modalTodasOrdenes"
+                             tabindex="-1" aria-labelledby="tituloTodasOrdenes"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold" id="tituloTodasOrdenes">
+                                            Total de órdenes
+                                        </h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+
+                                    <div class="modal-body p-4">
+                                        <p class="text-muted">
+                                            Todas las órdenes de reparación registradas.
+                                        </p>
+
+                                        <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaTodasOrdenes})}"></div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">Cerrar</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODAL: POR RECIBIR -->
+                        <div class="modal fade" id="modalPorRecibir"
+                             tabindex="-1" aria-labelledby="tituloPorRecibir"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold" id="tituloPorRecibir">
+                                            Órdenes por recibir
+                                        </h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+
+                                    <div class="modal-body p-4">
+                                        <p class="text-muted">
+                                            Órdenes pendientes de recepción.
+                                        </p>
+
+                                        <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaOrdenesPorRecibir})}"></div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">Cerrar</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODAL: RECIBIDAS -->
+                        <div class="modal fade" id="modalRecibidas"
+                             tabindex="-1" aria-labelledby="tituloRecibidas"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold" id="tituloRecibidas">
+                                            Órdenes recibidas
+                                        </h5>
+                                        <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+
+                                    <div class="modal-body p-4">
+                                        <p class="text-muted">
+                                            Órdenes que ya fueron recibidas.
+                                        </p>
+                                        <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaOrdenesRecibidas})}"></div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">Cerrar</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ACTIVIDAD RECIENTE -->
+                        <div class="card border-0 shadow-sm mt-4 tt-activity-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <span class="tt-activity-icon" aria-hidden="true">&#128340;</span>
+                                    <div>
+                                        <h5 class="fw-bold mb-1 tt-activity-title">Actividad reciente</h5>
+                                        <p class="text-muted mb-0">Últimas órdenes de reparación registradas.</p>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive" th:if="${!#lists.isEmpty(ordenesRecientes)}">
+                                    <table class="table table-hover align-middle tt-activity-table mb-0">
+                                        <thead>
                                             <tr>
-                                                <th>Nombre</th>
-                                                <th>Correo electrónico</th>
-                                                <th>Rol</th>
-                                                <th>Estado</th>
+                                                <th scope="col">Número de orden</th>
+                                                <th scope="col">Estado actual</th>
+                                                <th scope="col">Fecha de solicitud</th>
                                             </tr>
                                         </thead>
-
                                         <tbody>
-                                            <tr th:each="usuario : ${listaUsuariosActivos}">
-
-                                                <td th:text="${usuario.nombre}">
-                                                    Nombre
-                                                </td>
-
-                                                <td th:text="${usuario.correo}">
-                                                    correo@ejemplo.com
-                                                </td>
-
-                                                <td th:text="${usuario.rol.nombre}">
-                                                    Rol
-                                                </td>
-
+                                            <tr th:each="orden : ${ordenesRecientes}">
+                                                <td class="fw-semibold" th:text="${orden.numeroOrden}">ORD-001</td>
                                                 <td>
-                                                    <span class="badge bg-success">
-                                                        Activo
-                                                    </span>
+                                                    <span class="tt-status-badge"
+                                                          th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' : orden.estadoActual == 'Recibido' ? ' tt-status-received' : orden.estadoActual == 'En reparación' ? ' tt-status-repair' : orden.estadoActual == 'Finalizada' ? ' tt-status-finished' : ' tt-status-other'}"
+                                                          th:text="${orden.estadoActual}">Estado</span>
                                                 </td>
-
+                                                <td class="tt-activity-date" th:text="${#temporals.format(orden.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">09/11/2026 18:00</td>
                                             </tr>
                                         </tbody>
-
                                     </table>
-
                                 </div>
-
-                                <!-- Mensaje si no hay usuarios activos -->
-                                <div th:if="${#lists.isEmpty(listaUsuariosActivos)}"
+                                <div th:if="${#lists.isEmpty(ordenesRecientes)}"
                                      class="alert alert-light border mt-3 mb-0">
-
-                                    No hay usuarios activos registrados.
-
+                                    Todavía no hay órdenes de reparación registradas.
                                 </div>
-
-
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button"
-                                        class="btn btn-outline-secondary"
-                                        data-bs-dismiss="modal">
-                                    Cerrar
-                                </button>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- MODAL: TODAS LAS ÓRDENES -->
-                <div class="modal fade" id="modalTodasOrdenes"
-                     tabindex="-1" aria-labelledby="tituloTodasOrdenes"
-                     aria-hidden="true">
-
-                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                        <div class="modal-content">
-
-                            <div class="modal-header">
-                                <h5 class="modal-title fw-bold" id="tituloTodasOrdenes">
-                                    Total de órdenes
-                                </h5>
-                                <button type="button" class="btn-close"
-                                        data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                            </div>
-
-                            <div class="modal-body p-4">
-                                <p class="text-muted">
-                                    Todas las órdenes de reparación registradas.
-                                </p>
-
-                                <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaTodasOrdenes})}"></div>
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-bs-dismiss="modal">Cerrar</button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MODAL: POR RECIBIR -->
-                <div class="modal fade" id="modalPorRecibir"
-                     tabindex="-1" aria-labelledby="tituloPorRecibir"
-                     aria-hidden="true">
-
-                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                        <div class="modal-content">
-
-                            <div class="modal-header">
-                                <h5 class="modal-title fw-bold" id="tituloPorRecibir">
-                                    Órdenes por recibir
-                                </h5>
-                                <button type="button" class="btn-close"
-                                        data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                            </div>
-
-                            <div class="modal-body p-4">
-                                <p class="text-muted">
-                                    Órdenes pendientes de recepción.
-                                </p>
-
-                                <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaOrdenesPorRecibir})}"></div>
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-bs-dismiss="modal">Cerrar</button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MODAL: RECIBIDAS -->
-                <div class="modal fade" id="modalRecibidas"
-                     tabindex="-1" aria-labelledby="tituloRecibidas"
-                     aria-hidden="true">
-
-                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                        <div class="modal-content">
-
-                            <div class="modal-header">
-                                <h5 class="modal-title fw-bold" id="tituloRecibidas">
-                                    Órdenes recibidas
-                                </h5>
-                                <button type="button" class="btn-close"
-                                        data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                            </div>
-
-                            <div class="modal-body p-4">
-                                <p class="text-muted">
-                                    Órdenes que ya fueron recibidas.
-                                </p>
-                                <div th:replace="~{general/tabla-ordenes :: tablaOrdenes(${listaOrdenesRecibidas})}"></div>
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-bs-dismiss="modal">Cerrar</button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ACTIVIDAD RECIENTE -->
-                <div class="card border-0 shadow-sm mt-4">
-
-                    <div class="card-body p-4">
-
-                        <h5 class="fw-bold mb-1">Actividad reciente</h5>
-
-                        <p class="text-muted mb-4">
-                            Últimas órdenes de reparación registradas.
-                        </p>
-
-                        <!-- Tabla de órdenes -->
-                        <div class="table-responsive"
-                             th:if="${!#lists.isEmpty(ordenesRecientes)}">
-
-                            <table class="table table-hover align-middle">
-
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Número de orden</th>
-                                        <th>Estado actual</th>
-                                        <th>Fecha de solicitud</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr th:each="orden : ${ordenesRecientes}">
-
-                                        <td class="fw-semibold"
-                                            th:text="${orden.numeroOrden}">
-                                            ORD-001
-                                        </td>
-
-                                        <td>
-                                            <span class="badge"
-                                                  th:classappend="${
-                                                  orden.estadoActual == 'Por recibir' ? 'bg-warning text-dark' :
-                                                  orden.estadoActual == 'Recibido' ? 'bg-primary' :
-                                                  orden.estadoActual == 'En reparación' ? 'bg-info text-dark' :
-                                                  orden.estadoActual == 'Finalizada' ? 'bg-success' :
-                                                  'bg-secondary'
-                                                  }"
-                                                  th:text="${orden.estadoActual}">
-                                                Estado
-                                            </span>
-                                        </td>
-
-                                        <td th:text="${#temporals.format(
-                                            orden.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">
-                                            09/11/2026 18:00
-                                        </td>
-
-                                    </tr>
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                        <!-- Sin órdenes registradas -->
-                        <div th:if="${#lists.isEmpty(ordenesRecientes)}"
-                             class="alert alert-light border mb-0">
-
-                            Todavía no hay órdenes de reparación registradas.
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- Panel del técnico -->
-            <section sec:authorize="hasRole('Tecnico')">
-
-                <div class="mb-4">
-                    <h4 class="fw-bold">Panel del técnico</h4>
-                    <p class="text-muted">
-                        Gestioná las reparaciones que tenés asignadas.
-                    </p>
-                </div>
-
-                <div class="row g-4">
-
-                    <div class="col-md-6">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body p-4">
-
-                                <h5 class="fw-bold">
-                                    Mis órdenes asignadas
-                                </h5>
-
-                                <p class="text-muted">
-                                    Consultá las órdenes de reparación
-                                    que tenés a cargo.
-                                </p>
-
-                                <a th:href="@{/tecnico/ordenes}"
-                                   class="btn btn-primary">
-                                    Ver mis órdenes
-                                </a>
-
                             </div>
                         </div>
-                    </div>
 
-                </div>
+                    </section>
 
-                <div class="row g-4 mt-1">
-                    <div class="col-md-6">
-                        <div class="card border-0 shadow-sm h-100">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold">Gestión de citas</h5>
-                                <p class="text-muted">Confirmá o rechazá las citas de entrega y retiro.</p>
-                                <a th:href="@{/tecnico/citas}" class="btn btn-primary">Ver citas</a>
+                    <!-- PANEL TÉCNICO -->
+                    <section sec:authorize="hasRole('Tecnico')" class="tt-role-dashboard">
+                        <div class="tt-role-section-heading mb-3">
+                            <h2>Mis herramientas</h2>
+                            <p>Accedé rápidamente a las órdenes, citas y servicios.</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">▤</span>
+                                    <h3 class="tt-role-card-title">Mis órdenes asignadas</h3>
+                                    <p class="tt-role-card-description">Consultá las órdenes de reparación que tenés a cargo.</p>
+                                    <a class="tt-role-action" th:href="@{/tecnico/ordenes}">Ver mis órdenes <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">▦</span>
+                                    <h3 class="tt-role-card-title">Gestión de citas</h3>
+                                    <p class="tt-role-card-description">Confirmá o rechazá las citas de entrega y retiro.</p>
+                                    <a class="tt-role-action" th:href="@{/tecnico/citas}">Ver citas <span aria-hidden="true">→</span></a>
+                                </article>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="tt-role-card h-100">
+                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">◇</span>
+                                    <h3 class="tt-role-card-title">Servicios disponibles</h3>
+                                    <p class="tt-role-card-description">Conocé los servicios de reparación de TecniTrack.</p>
+                                    <a class="tt-role-action" th:href="@{/servicios}">Ver servicios <span aria-hidden="true">→</span></a>
+                                </article>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SERVICIOS PARA CLIENTES Y TÉCNICOS -->
-            <section sec:authorize="hasAnyRole('Cliente', 'Tecnico')"
-                     class="mt-4">
-
-                <div class="card shadow-sm">
-                    <div class="card-body">
-
-                        <h5>Servicios disponibles</h5>
-
-                        <p class="text-muted">
-                            Conocé los servicios de reparación
-                            que ofrece TecniTrack.
-                        </p>
-
-                        <a th:href="@{/servicios}"
-                           class="btn btn-outline-primary">
-                            Ver servicios
-                        </a>
-
-                    </div>
-                </div>
-            </section>
-        </main>
+                    </section>
+                    <!-- SERVICIOS PARA CLIENTES -->
+                    <section sec:authorize="hasRole('Cliente')" class="tt-role-dashboard mt-4">
+                        <article class="tt-role-card tt-role-card--wide">
+                            <div>
+                                <h3 class="tt-role-card-title">Servicios disponibles</h3>
+                                <p class="tt-role-card-description mb-0">Conocé los servicios de reparación que ofrece TecniTrack.</p>
+                            </div>
+                            <a class="tt-role-action" th:href="@{/servicios}">Ver servicios <span aria-hidden="true">→</span></a>
+                        </article>
+                    </section>
+                </main>
+            </div>
+        </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>
