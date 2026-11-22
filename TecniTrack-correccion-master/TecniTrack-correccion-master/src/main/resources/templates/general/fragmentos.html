@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Fragmentos TecniTrack</title>
+    </head>
+    <body>
+        <!-- Encabezado reutilizable del administrador -->
+        <nav th:fragment="headerAdmin(seccionActiva)"
+             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+
+            <div class="container-fluid px-4 px-lg-5">
+
+                <!-- Logo -->
+                <a class="navbar-brand fw-bold"
+                   th:href="@{/inicio}">
+                    TecniTrack
+                </a>
+
+                <!-- Menú para pantallas pequeñas -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#menuAdmin"
+                        aria-controls="menuAdmin"
+                        aria-expanded="false"
+                        aria-label="Mostrar menú">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="menuAdmin">
+
+                    <!-- Navegación administrativa -->
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/inicio}"
+                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">
+                                Inicio
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/ordenes/resumen}"
+                               th:classappend="${seccionActiva == 'ordenes'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''">
+                                Órdenes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/recepciones}"
+                               th:classappend="${seccionActiva == 'recepciones'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''">
+                                Recepciones
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/servicios}"
+                               th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'servicios'} ? 'page' : null">
+                                Servicios
+                            </a>
+                        </li>
+
+                        <!-- Gestión de citas -->
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/citas}"
+                               th:classappend="${seccionActiva == 'citas'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'citas'} ? 'page' : null">
+                                Citas
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/usuarios}"
+                               th:classappend="${seccionActiva == 'usuarios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''">
+                                Usuarios
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               th:href="@{/admin/valoraciones}"
+                               th:classappend="${seccionActiva == 'valoraciones'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'valoraciones'} ? 'page' : null">
+                                Valoraciones
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-lg-3">
+
+                            <form th:action="@{/logout}"
+                                  method="post">
+
+                                <button type="submit"
+                                        class="btn btn-outline-secondary btn-sm px-3">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+        <!-- Encabezado reutilizable del cliente -->
+        <nav th:fragment="headerCliente(seccionActiva)"
+             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid px-4 px-lg-5">
+                <a class="navbar-brand fw-bold" th:href="@{/inicio}">TecniTrack</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#menuCliente" aria-controls="menuCliente"
+                        aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuCliente">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/inicio}"
+                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/servicios}"
+                               th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'servicios'} ? 'page' : null">Servicios</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/cliente/solicitudes/mis-solicitudes}"
+                               th:classappend="${seccionActiva == 'solicitudes'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'solicitudes'} ? 'page' : null">Mis solicitudes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/cliente/citas}"
+                               th:classappend="${seccionActiva == 'citas'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'citas'} ? 'page' : null">Mis citas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/cliente/valoraciones}"
+                               th:classappend="${seccionActiva == 'valoraciones'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'valoraciones'} ? 'page' : null">Mis valoraciones</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/usuario/perfil}"
+                               th:classappend="${seccionActiva == 'perfil'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'perfil'} ? 'page' : null">Mi perfil</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-3">Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Encabezado reutilizable del tecnico -->
+        <nav th:fragment="headerTecnico(seccionActiva)"
+             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid px-4 px-lg-5">
+                <a class="navbar-brand fw-bold" th:href="@{/inicio}">TecniTrack</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#menuTecnico" aria-controls="menuTecnico"
+                        aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuTecnico">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/inicio}"
+                               th:classappend="${seccionActiva == 'inicio'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'inicio'} ? 'page' : null">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/servicios}"
+                               th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'servicios'} ? 'page' : null">Servicios</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/tecnico/ordenes}"
+                               th:classappend="${seccionActiva == 'ordenes'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'ordenes'} ? 'page' : null">Mis órdenes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/tecnico/citas}"
+                               th:classappend="${seccionActiva == 'citas'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
+                               th:attr="aria-current=${seccionActiva == 'citas'} ? 'page' : null">Citas</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-3">Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+    </body>
+</html>

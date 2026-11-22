@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+
+    <!-- Fragmento reutilizable para las tablas de órdenes -->
+    <div th:fragment="tablaOrdenes(ordenes)">
+
+        <div class="table-responsive"
+             th:if="${!#lists.isEmpty(ordenes)}">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Número de orden</th>
+                        <th>Estado</th>
+                        <th>Fecha de solicitud</th>
+                        <th>Fecha de recepción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="orden : ${ordenes}">
+
+                        <td class="fw-semibold"
+                            th:text="${orden.numeroOrden}">
+                            TEC-001
+                        </td>
+
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${orden.estadoActual == 'Por recibir'
+                                  ? 'bg-warning text-dark'
+                                  : (orden.estadoActual == 'Recibido'
+                                  ? 'bg-primary'
+                                  : 'bg-secondary')}"
+                                  th:text="${orden.estadoActual}">
+                                Estado
+                            </span>
+                        </td>
+
+                        <td th:text="${orden.fechaSolicitud != null
+                            ? #temporals.format(orden.fechaSolicitud, 'dd/MM/yyyy HH:mm')
+                            : 'Sin fecha'}">
+                            Fecha
+                        </td>
+
+                        <td th:text="${orden.fechaRecepcion != null
+                            ? #temporals.format(orden.fechaRecepcion, 'dd/MM/yyyy HH:mm')
+                            : 'Pendiente'}">
+                            Fecha
+                        </td>
+
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(ordenes)}"
+             class="alert alert-light border mb-0">
+            No hay órdenes registradas en esta categoría.
+        </div>
+
+    </div>
+
+</body>
+</html>

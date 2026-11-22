@@ -1,0 +1,72 @@
+/* TecniTrack — Sistema visual global | Noviembre 2026 */
+:root {
+  --tt-navy: #171d35;
+  --tt-navy-soft: #292f50;
+  --tt-peach: #ffb47e;
+  --tt-peach-hover: #f39b61;
+  --tt-background: #f3f5ff;
+  --tt-purple: #7770d9;
+  --tt-text: #171d35;
+  --tt-muted: #69718b;
+  --tt-border: #e6e9f4;
+  --tt-white: #ffffff;
+  --tt-radius: 16px;
+  --tt-shadow: 0 8px 24px rgba(23, 29, 53, .08);
+}
+
+/* Opt-in: agregar class="tt-app" al body de los paneles */
+body.tt-app {
+  margin: 0;
+  background: var(--tt-background);
+  color: var(--tt-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.tt-app .tt-layout { min-height: 100vh; display: flex; }
+.tt-app .tt-sidebar {
+  width: 250px; flex: 0 0 250px; min-height: 100vh;
+  background: linear-gradient(180deg, var(--tt-navy), #1d2541);
+  color: var(--tt-white); padding: 26px 16px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.tt-app .tt-brand { color: #fff; font-weight: 800; font-size: 1.25rem; text-decoration: none; padding: 0 12px; }
+.tt-app .tt-brand:hover { color: var(--tt-peach); }
+.tt-app .tt-sidebar-subtitle { color: #b6bfd7; font-size: .78rem; padding: 0 12px; }
+.tt-app .tt-nav { display: flex; flex-direction: column; gap: 5px; }
+.tt-app .tt-nav-link {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-radius: 10px; color: #e2e6f4; text-decoration: none;
+  transition: background-color .18s, color .18s;
+}
+.tt-app .tt-nav-link:hover, .tt-app .tt-nav-link:focus-visible { background: rgba(255,255,255,.09); color: #fff; }
+.tt-app .tt-nav-link.active { background: rgba(255,180,126,.19); color: var(--tt-peach); font-weight: 700; }
+.tt-app .tt-sidebar-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding-top: 16px; }
+.tt-app .tt-logout { width: 100%; border: 0; background: transparent; color: #e2e6f4; text-align: left; padding: 12px 14px; border-radius: 10px; }
+.tt-app .tt-logout:hover { background: rgba(255,255,255,.09); color: #fff; }
+.tt-app .tt-main { flex: 1; min-width: 0; padding: 32px; }
+.tt-app .tt-page-title { font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 800; letter-spacing: -.03em; }
+.tt-app .tt-page-subtitle { color: var(--tt-muted); }
+.tt-app .tt-card { background: #fff; border: 1px solid var(--tt-border); border-radius: var(--tt-radius); box-shadow: var(--tt-shadow); padding: 22px; }
+.tt-app .tt-stat-value { font-size: 1.8rem; font-weight: 800; }
+.tt-app .tt-btn-primary { background: var(--tt-peach); border: 1px solid var(--tt-peach); color: var(--tt-navy); border-radius: 10px; font-weight: 700; padding: 10px 18px; text-decoration: none; display: inline-block; }
+.tt-app .tt-btn-primary:hover { background: var(--tt-peach-hover); border-color: var(--tt-peach-hover); color: var(--tt-navy); }
+.tt-app .tt-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 14px; overflow: hidden; }
+.tt-app .tt-table th, .tt-app .tt-table td { padding: 14px 16px; border-bottom: 1px solid var(--tt-border); vertical-align: middle; }
+.tt-app .tt-table th { font-size: .83rem; color: var(--tt-muted); background: #fafbff; }
+.tt-app .tt-table tr:last-child td { border-bottom: 0; }
+.tt-app .tt-status { display: inline-block; border-radius: 8px; padding: 5px 10px; font-size: .8rem; font-weight: 700; }
+.tt-app .tt-status--pending { background: #e5e5fb; color: #45449b; }
+.tt-app .tt-status--repair { background: #ffcfaa; color: #663a1c; }
+.tt-app .tt-status--done { background: #dcf5e7; color: #176b44; }
+
+/* Opt-in para futuras pantallas públicas */
+body.tt-public { background: var(--tt-navy); color: #fff; font-family: Inter, system-ui, sans-serif; }
+.tt-public .tt-btn-primary { background: var(--tt-peach); border-color: var(--tt-peach); color: var(--tt-navy); font-weight: 700; }
+.tt-public .tt-glass-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); border-radius: var(--tt-radius); backdrop-filter: blur(12px); }
+
+@media (max-width: 991.98px) {
+  .tt-app .tt-layout { flex-direction: column; }
+  .tt-app .tt-sidebar { width: 100%; min-height: auto; flex-basis: auto; padding: 16px; }
+  .tt-app .tt-nav { flex-direction: row; flex-wrap: wrap; }
+  .tt-app .tt-sidebar-footer { margin-top: 0; }
+  .tt-app .tt-main { padding: 20px 16px; }
+}

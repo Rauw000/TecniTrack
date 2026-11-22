@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1">
+
+        <title>Estadísticas de satisfacción | TecniTrack</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+
+        <!-- Encabezado reutilizable del administrador -->
+        <header th:replace="~{general/fragmentos :: headerAdmin('valoraciones')}">
+        </header>
+
+
+        <main class="container py-5">
+
+            <!-- Encabezado -->
+            <div class="mb-4">
+                <h2 class="fw-bold">
+                    Estadísticas de satisfacción
+                </h2>
+
+                <p class="text-muted">
+                    Consultá las calificaciones y opiniones
+                    de los clientes de TecniTrack.
+                </p>
+            </div>
+
+            <!-- Tarjetas de resumen -->
+            <div class="row g-4 mb-5">
+
+                <div class="col-md-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Total de valoraciones
+                            </h6>
+
+                            <h2 class="fw-bold mb-0"
+                                th:text="${totalValoraciones}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Promedio de satisfacción
+                            </h6>
+
+                            <h2 class="fw-bold mb-1">
+                                <span th:text="${#numbers.formatDecimal(promedio, 1, 2)}">
+                                    0.00
+                                </span>
+                                <span class="fs-5 text-muted">/ 5</span>
+                            </h2>
+
+                            <span class="text-warning">
+                                ★★★★★
+                            </span>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Distribución de calificaciones -->
+            <div class="card border-0 shadow-sm mb-5">
+
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-4">
+                        Distribución de calificaciones
+                    </h4>
+
+                    <div th:each="estrella : ${#numbers.sequence(5, 1, -1)}"
+                         class="row align-items-center mb-3">
+
+                        <div class="col-3 col-md-2">
+                            <span th:text="${estrella + ' ★'}">
+                                5 ★
+                            </span>
+                        </div>
+
+                        <div class="col-7 col-md-9">
+
+                            <div class="progress"
+                                 style="height: 14px;">
+
+                                <div class="progress-bar bg-warning"
+                                     th:with="cantidad=${estrella == 5 ? cincoEstrellas :
+                                     estrella == 4 ? cuatroEstrellas :
+                                     estrella == 3 ? tresEstrellas :
+                                     estrella == 2 ? dosEstrellas :
+                                     unaEstrella}"
+                                     th:style="|width: ${totalValoraciones > 0
+                                     ? (cantidad * 100.0 / totalValoraciones)
+                                     : 0}%;|">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-2 col-md-1 text-end">
+
+                            <span th:text="${estrella == 5 ? cincoEstrellas :
+                                  estrella == 4 ? cuatroEstrellas :
+                                  estrella == 3 ? tresEstrellas :
+                                  estrella == 2 ? dosEstrellas :
+                                  unaEstrella}">
+                                0
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Valoraciones recientes -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-4">
+                        Últimas valoraciones
+                    </h4>
+
+                    <div th:if="${#lists.isEmpty(valoracionesRecientes)}"
+                         class="alert alert-info mb-0">
+                        Todavía no hay valoraciones registradas.
+                    </div>
+
+                    <div th:each="valoracion : ${valoracionesRecientes}"
+                         class="border-bottom py-3">
+
+                        <div class="d-flex justify-content-between
+                             align-items-start flex-wrap gap-2">
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    Orden
+                                    <span th:text="${valoracion.orden.numeroOrden}">
+                                        TEC-001
+                                    </span>
+                                </h6>
+
+                                <span class="text-warning"
+                                      th:text="${'★'.repeat(valoracion.calificacion)}">
+                                    ★★★★★
+                                </span>
+
+                                <span class="text-muted small"
+                                      th:text="${valoracion.calificacion + '/5'}">
+                                    5/5
+                                </span>
+
+                            </div>
+
+                            <small class="text-muted"
+                                   th:text="${#temporals.format(
+                                   valoracion.fechaValoracion,
+                                   'dd/MM/yyyy HH:mm')}">
+                                22/11/2026
+                            </small>
+
+                        </div>
+
+                        <p class="text-muted mt-2 mb-0"
+                           th:text="${valoracion.comentario != null
+                           and !valoracion.comentario.isEmpty()
+                           ? valoracion.comentario
+                           : 'Sin comentario'}">
+                            Comentario del cliente.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+
+    </body>
+</html>

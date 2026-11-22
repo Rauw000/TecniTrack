@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Registrar diagnóstico | TecniTrack</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+        <!-- Barra de navegación -->
+        <nav class="navbar navbar-light bg-white border-bottom py-3">
+            <div class="container">
+                <a class="navbar-brand fw-bold" th:href="@{/inicio}">
+                    TecniTrack
+                </a>
+
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/tecnico/ordenes}">
+                    Volver a mis órdenes
+                </a>
+            </div>
+        </nav>
+
+        <main class="container py-5">
+
+            <div class="mb-4">
+                <h2 class="fw-bold">Registrar diagnóstico</h2>
+                <p class="text-muted">
+                    Completá la información del diagnóstico de reparación.
+                </p>
+            </div>
+
+            <!-- Información de la orden -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Información de la orden
+                    </h5>
+
+                    <p>
+                        <strong>Número de orden:</strong>
+                        <span th:text="${orden.numeroOrden}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Estado actual:</strong>
+                        <span class="badge bg-primary"
+                              th:text="${orden.estadoActual}">
+                        </span>
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Falla reportada:</strong>
+                        <span th:text="${orden.fallaReportada}"></span>
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Mensajes de error -->
+            <div th:if="${error}"
+                 class="alert alert-danger"
+                 th:text="${error}">
+            </div>
+
+            <!-- Formulario -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Detalles del diagnóstico
+                    </h5>
+
+                    <form th:action="@{/tecnico/ordenes/{id}/diagnostico(id=${orden.idOrden})}"
+                          method="post">
+
+                        <!-- CSRF -->
+                        <input type="hidden"
+                               th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <div class="mb-3">
+                            <label for="descripcion"
+                                   class="form-label fw-semibold">
+                                Descripción del diagnóstico
+                            </label>
+
+                            <textarea id="descripcion"
+                                      name="descripcion"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required
+                                      placeholder="Describí el problema identificado"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reparacionRecomendada"
+                                   class="form-label fw-semibold">
+                                Reparación recomendada
+                            </label>
+
+                            <textarea id="reparacionRecomendada"
+                                      name="reparacionRecomendada"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required
+                                      placeholder="Indicá la reparación necesaria"></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="costoEstimado"
+                                   class="form-label fw-semibold">
+                                Costo estimado (₡)
+                            </label>
+
+                            <input type="number"
+                                   id="costoEstimado"
+                                   name="costoEstimado"
+                                   class="form-control"
+                                   min="0"
+                                   max="9999999999.99"
+                                   step="0.01"
+                                   required
+                                   placeholder="Ejemplo: 25000.00">
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a th:href="@{/tecnico/ordenes}"
+                               class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Guardar diagnóstico
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </main>
+
+    </body>
+</html>
