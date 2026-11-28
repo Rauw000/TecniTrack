@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface TokenRecuperacionRepository
@@ -20,10 +22,18 @@ public interface TokenRecuperacionRepository
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<TokenRecuperacion> findWithLockByTokenHash(String tokenHash);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<TokenRecuperacion> findByUsuario_IdUsuarioAndUtilizadoFalse(
             Long idUsuario);
 
     boolean existsByUsuario_IdUsuarioAndUtilizadoFalseAndFechaExpiracionAfter(
             Long idUsuario,
             LocalDateTime fechaLimite);
+    // Obtener el ID del usuario asociado al token
+
+    @Query("SELECT t.usuario.idUsuario FROM TokenRecuperacion t "
+            + "WHERE t.tokenHash = :tokenHash")
+    Optional<Long> buscarIdUsuarioPorTokenHash(
+            @Param("tokenHash") String tokenHash);
+
 }

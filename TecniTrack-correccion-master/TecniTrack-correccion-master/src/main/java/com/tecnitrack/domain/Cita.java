@@ -34,6 +34,12 @@ public class Cita {
     private Usuario responsable;
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_responsable_asistencia")
+    private Usuario responsableAsistencia;
+
+    @Column(name = "fecha_asistencia")
+    private LocalDateTime fechaAsistencia;
     @Column(name = "fecha_resolucion")
     private LocalDateTime fechaResolucion;
 
@@ -123,5 +129,21 @@ public class Cita {
 
     public void setFechaResolucion(LocalDateTime v) {
         fechaResolucion = v;
+    }
+
+    public Usuario getResponsableAsistencia() {
+        return responsableAsistencia;
+    }
+
+    public void setResponsableAsistencia(Usuario responsableAsistencia) {
+        this.responsableAsistencia = responsableAsistencia;
+    }
+
+    public LocalDateTime getFechaAsistencia() {
+        return fechaAsistencia;
+    }
+
+    public void setFechaAsistencia(LocalDateTime fechaAsistencia) {
+        this.fechaAsistencia = fechaAsistencia;
     }
 }

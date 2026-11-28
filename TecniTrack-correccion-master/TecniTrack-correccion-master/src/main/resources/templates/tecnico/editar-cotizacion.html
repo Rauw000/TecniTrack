@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1.0">
+
+        <title>Editar cotización | TecniTrack</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+        <link rel="stylesheet" th:href="@{/css/tecnitrack.css}">
+    </head>
+
+    <body class="bg-light tt-inner">
+
+        <nav class="navbar bg-white border-bottom py-3">
+            <div class="container">
+                <a class="navbar-brand fw-bold"
+                   th:href="@{/inicio}">
+                    TecniTrack
+                </a>
+
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/tecnico/ordenes}">
+                    Volver a mis órdenes
+                </a>
+            </div>
+        </nav>
+
+        <main class="container py-5">
+
+            <div class="mb-4">
+                <h2 class="fw-bold">Editar cotización</h2>
+                <p class="text-muted">
+                    Actualizá los trabajos y costos de la cotización en borrador.
+                </p>
+            </div>
+
+            <div class="alert alert-danger"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <!-- Información de la orden -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Información de la orden
+                    </h5>
+
+                    <p>
+                        <strong>Número de orden:</strong>
+                        <span th:text="${orden.numeroOrden}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Equipo:</strong>
+                        <span th:text="${orden.equipo.marca + ' ' + orden.equipo.modelo}"></span>
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Estado:</strong>
+                        <span class="badge bg-primary"
+                              th:text="${orden.estadoActual}">
+                        </span>
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <form th:action="@{/tecnico/ordenes/{id}/cotizacion/editar(id=${orden.idOrden})}"
+                          method="post">
+
+                        <div class="mb-4">
+                            <label for="descripcion"
+                                   class="form-label fw-semibold">
+                                Descripción de la cotización
+                            </label>
+
+                            <textarea id="descripcion"
+                                      name="descripcion"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required
+                                      th:text="${cotizacion.descripcion}"
+                                      placeholder="Describí los trabajos de reparación necesarios"></textarea>
+                        </div>
+
+                        <h5 class="fw-bold mb-3">
+                            Conceptos de reparación
+                        </h5>
+
+                        <div id="conceptos">
+
+                            <div class="row g-2 mb-3 concepto-item"
+                                 th:each="detalle : ${detalles}">
+
+                                <div class="col-md-7">
+                                    <input type="text"
+                                           name="conceptos"
+                                           th:value="${detalle.concepto}"
+                                           class="form-control"
+                                           placeholder="Ej. Cambio de pantalla"
+                                           maxlength="500"
+                                           required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <input type="number"
+                                           name="costos"
+                                           th:value="${detalle.costo.toPlainString()}"
+                                           class="form-control costo"
+                                           placeholder="Costo en ₡"
+                                           min="0"
+                                           max="9999999999.99"
+                                           step="0.01"
+                                           required>
+                                </div>
+
+                                <div class="col-md-1">
+                                    <button type="button"
+                                            class="btn btn-outline-danger w-100"
+                                            onclick="eliminarConcepto(this)">
+                                        ×
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-outline-primary mb-4"
+                                onclick="agregarConcepto()">
+                            + Agregar concepto
+                        </button>
+
+                        <div class="border-top pt-4 mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold mb-0">
+                                    Total estimado
+                                </h5>
+
+                                <h4 class="fw-bold text-primary mb-0"
+                                    id="total">
+                                    ₡0.00
+                                </h4>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a th:href="@{/tecnico/ordenes/{id}/cotizacion/ver(id=${orden.idOrden})}"
+                               class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Guardar cambios
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </main>
+
+        <script>
+            function agregarConcepto() {
+                const contenedor = document.getElementById("conceptos");
+
+                const nuevo = document.createElement("div");
+                nuevo.className = "row g-2 mb-3 concepto-item";
+
+                nuevo.innerHTML = `
+                    <div class="col-md-7">
+                        <input type="text"
+                               name="conceptos"
+                               class="form-control"
+                               placeholder="Ej. Mano de obra"
+                               maxlength="500"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <input type="number"
+                               name="costos"
+                               class="form-control costo"
+                               placeholder="Costo en ₡"
+                               min="0"
+                               max="9999999999.99"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="col-md-1">
+                        <button type="button"
+                                class="btn btn-outline-danger w-100"
+                                onclick="eliminarConcepto(this)">
+                            ×
+                        </button>
+                    </div>
+                `;
+
+                contenedor.appendChild(nuevo);
+            }
+
+            function eliminarConcepto(boton) {
+                const elementos =
+                        document.querySelectorAll(".concepto-item");
+
+                if (elementos.length > 1) {
+                    boton.closest(".concepto-item").remove();
+                    calcularTotal();
+                } else {
+                    alert("Debe existir al menos un concepto.");
+                }
+            }
+
+            function calcularTotal() {
+                let total = 0;
+
+                document.querySelectorAll(".costo").forEach(input => {
+                    const valor = Number(input.value);
+
+                    if (Number.isFinite(valor) && valor > 0) {
+                        total += valor;
+                    }
+                });
+
+                document.getElementById("total").textContent =
+                        "₡" + total.toLocaleString("es-CR", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+            }
+
+            document.getElementById("conceptos")
+                    .addEventListener("input", calcularTotal);
+
+            // Cargar el total de los conceptos existentes al abrir la vista.
+            if (document.querySelectorAll(".concepto-item").length === 0) {
+                agregarConcepto();
+            }
+            calcularTotal();
+        </script>
+
+    </body>
+</html>

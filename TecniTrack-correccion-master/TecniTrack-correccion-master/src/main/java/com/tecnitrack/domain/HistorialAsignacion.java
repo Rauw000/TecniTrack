@@ -30,6 +30,9 @@ public class HistorialAsignacion {
     @Column(nullable = false)
     private LocalDateTime fechaCambio;
 
+    @Column(name = "motivo", length = 500)
+    private String motivo;
+
     public Long getIdHistorialAsignacion() {
         return idHistorialAsignacion;
     }
@@ -76,5 +79,13 @@ public class HistorialAsignacion {
 
     public void setFechaCambio(LocalDateTime fechaCambio) {
         this.fechaCambio = fechaCambio;
+    }
+
+    public String getMotivo() {
+        return motivo;
+    }
+
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
     }
 }

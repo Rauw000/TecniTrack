@@ -10,6 +10,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 public class CitaController {
@@ -81,6 +83,85 @@ public class CitaController {
         } catch (IllegalArgumentException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
+        return "redirect:" + ruta;
+    }
+    // Consultar horarios disponibles para una fecha
+
+    @GetMapping("/cliente/citas/horarios")
+    @ResponseBody
+    public List<String> horarios(
+            Principal principal,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+
+        return servicio.horariosDisponibles(
+                principal.getName(), fecha);
+    }
+
+    @PostMapping("/cliente/citas/{id}/reprogramar")
+    public String reprogramar(
+            @PathVariable Long id,
+            Principal principal,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime nuevaFecha,
+            RedirectAttributes ra) {
+
+        try {
+
+            servicio.reprogramar(
+                    id, principal.getName(), nuevaFecha);
+
+            ra.addFlashAttribute("exito",
+                    "Cita reprogramada correctamente.");
+
+        } catch (IllegalArgumentException e) {
+
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/cliente/citas";
+    }
+
+    @PostMapping({
+        "/admin/citas/{id}/asistencia",
+        "/tecnico/citas/{id}/asistencia"
+    })
+    public String registrarAsistencia(
+            @PathVariable Long id,
+            @RequestParam String accion,
+            Principal principal,
+            RedirectAttributes ra) {
+
+        var usuario = usuarios.findByCorreo(principal.getName())
+                .orElseThrow();
+
+        String ruta = "Administrador".equals(
+                usuario.getRol().getNombre())
+                ? "/admin/citas"
+                : "/tecnico/citas";
+
+        try {
+
+            if (!"asistio".equals(accion)
+                    && !"noAsistio".equals(accion)) {
+
+                throw new IllegalArgumentException(
+                        "Acción inválida.");
+            }
+
+            servicio.registrarAsistencia(
+                    id,
+                    principal.getName(),
+                    "asistio".equals(accion));
+
+            ra.addFlashAttribute("exito",
+                    "Asistencia registrada correctamente.");
+
+        } catch (IllegalArgumentException e) {
+
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+
         return "redirect:" + ruta;
     }
 }

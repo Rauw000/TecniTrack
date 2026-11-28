@@ -89,7 +89,80 @@
                                             </button>
                                         </form>
                                     </div>
-                                    <span th:text="${c.motivoRechazo != null ? c.motivoRechazo : 'Procesada'}" th:unless="${c.estado == 'Pendiente'}">
+                                    <!-- Registrar asistencia -->
+                                    <div class="d-flex flex-column gap-2"
+                                         th:if="${c.estado == 'Confirmada'}">
+
+                                        <form method="post"
+                                              th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}">
+
+                                            <input type="hidden"
+                                                   name="accion"
+                                                   value="asistio">
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm w-100"
+                                                    th:disabled="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
+                                                Asistió
+                                            </button>
+
+                                        </form>
+
+                                        <form method="post"
+                                              th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}"
+                                              onsubmit="return confirm('¿Confirmás que el cliente no asistió?');">
+
+                                            <input type="hidden"
+                                                   name="accion"
+                                                   value="noAsistio">
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm w-100"
+                                                    th:disabled="${c.fechaHora.plusMinutes(30).isAfter(T(java.time.LocalDateTime).now())}">
+                                                No asistió
+                                            </button>
+
+                                        </form>
+
+                                        <small class="text-muted"
+                                               th:if="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
+                                            La cita todavía no ha comenzado.
+                                        </small>
+
+                                    </div>
+
+                                    <!-- Resultado de asistencia -->
+                                    <div th:if="${c.estado == 'Asistida'
+                                         or c.estado == 'No asistida'}">
+
+                                        <span class="badge"
+                                              th:classappend="${c.estado == 'Asistida'
+                                              ? 'bg-success' : 'bg-danger'}"
+                                              th:text="${c.estado}">
+                                        </span>
+
+                                        <div class="small text-muted mt-2"
+                                             th:if="${c.responsableAsistencia != null}">
+
+                                            Registrado por:
+                                            <span th:text="${c.responsableAsistencia.nombre}"></span>
+
+                                        </div>
+
+                                        <div class="small text-muted"
+                                             th:if="${c.fechaAsistencia != null}"
+                                             th:text="${#temporals.format(c.fechaAsistencia, 'dd/MM/yyyy HH:mm')}">
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Otros estados -->
+                                    <span th:if="${c.estado != 'Pendiente'
+                                          and c.estado != 'Confirmada'
+                                          and c.estado != 'Asistida'
+                                          and c.estado != 'No asistida'}"
+                                          th:text="${c.motivoRechazo != null
+                                          ? c.motivoRechazo : 'Procesada'}">
                                     </span>
                                 </td>
                             </tr>

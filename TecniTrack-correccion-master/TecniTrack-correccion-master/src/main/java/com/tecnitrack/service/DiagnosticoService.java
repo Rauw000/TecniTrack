@@ -43,7 +43,8 @@ public class DiagnosticoService {
             BigDecimal costoEstimado) {
 
         // 1. Identificar al técnico autenticado
-        Usuario tecnico = usuarioRepository.findByCorreo(correoTecnico)
+        Usuario tecnico = usuarioRepository
+                .buscarUsuarioPorCorreoParaActualizacion(correoTecnico)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró al técnico."));
 
@@ -86,7 +87,8 @@ public class DiagnosticoService {
         }
 
         // 3. Buscar la orden
-        OrdenReparacion orden = ordenRepository.findById(idOrden)
+        OrdenReparacion orden = ordenRepository
+                .buscarOrdenParaAsignacion(idOrden)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "La orden no existe."));
 

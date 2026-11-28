@@ -7,6 +7,8 @@ import com.tecnitrack.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.tecnitrack.repository.OrdenReparacionRepository;
+import com.tecnitrack.repository.TokenRecuperacionRepository;
 
 @Service
 public class UsuarioService {
@@ -14,13 +16,21 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OrdenReparacionRepository ordenRepository;
+    private final TokenRecuperacionRepository tokenRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository,
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
             RolRepository rolRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            OrdenReparacionRepository ordenRepository,
+            TokenRecuperacionRepository tokenRepository) {
+
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.ordenRepository = ordenRepository;
+        this.tokenRepository = tokenRepository;
     }
 
     @Transactional
@@ -53,11 +63,7 @@ public class UsuarioService {
 
         // Validar la contraseña
         String contrasena = usuario.getContrasenaHash();
-
-        if (contrasena.length() < 8) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos 8 caracteres");
-        }
+        validarContrasena(contrasena);
 
         // Confirmar que las contraseñas coincidan
         if (!contrasena.equals(confirmarContrasena)) {
@@ -166,10 +172,7 @@ public class UsuarioService {
         }
 
         // Validar contraseña
-        if (contrasena.length() < 8) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos 8 caracteres");
-        }
+        validarContrasena(contrasena);
 
         // Permite únicamente roles del personal
         if (!nombreRol.equals("Técnico")
@@ -252,7 +255,8 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalStateException(
                 "No se pudo bloquear el rol Administrador"));
 
-        Usuario usuario = usuarioRepository.findById(idUsuario)
+        Usuario usuario = usuarioRepository
+                .buscarUsuarioParaActualizacion(idUsuario)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró el usuario"));
 
@@ -281,6 +285,12 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró el rol seleccionado"));
 
+        // Impedir que un técnico con órdenes pendientes cambie de rol
+        if (!"Técnico".equals(nombreRol)
+                && !"Tecnico".equals(nombreRol)) {
+
+            validarOrdenesPendientes(usuario);
+        }
         usuario.setRol(rol);
 
         return usuarioRepository.save(usuario);
@@ -294,7 +304,8 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalStateException(
                 "No se pudo bloquear el rol Administrador"));
 
-        Usuario usuario = usuarioRepository.findById(idUsuario)
+        Usuario usuario = usuarioRepository
+                .buscarUsuarioParaActualizacion(idUsuario)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró el usuario"));
 
@@ -313,6 +324,11 @@ public class UsuarioService {
             }
         }
 
+        // Impedir desactivar técnicos con órdenes pendientes
+        if (!activo) {
+            validarOrdenesPendientes(usuario);
+        }
+
         usuario.setActivo(activo);
 
         return usuarioRepository.save(usuario);
@@ -323,7 +339,8 @@ public class UsuarioService {
     public Usuario restablecerContrasena(
             Long idUsuario, String nuevaContrasena) {
 
-        Usuario usuario = usuarioRepository.findById(idUsuario)
+        Usuario usuario = usuarioRepository
+                .buscarUsuarioParaActualizacion(idUsuario)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró el usuario"));
 
@@ -338,8 +355,61 @@ public class UsuarioService {
 
         // Invalidar las sesiones anteriores
         usuario.setVersionSesion(usuario.getVersionSesion() + 1L);
+        
+        // Invalidar todos los enlaces de recuperación pendientes
+        var tokensPendientes = tokenRepository
+                .findByUsuario_IdUsuarioAndUtilizadoFalse(idUsuario);
 
+        for (var tokenPendiente : tokensPendientes) {
+            tokenPendiente.setUtilizado(true);
+        }
+
+        tokenRepository.saveAll(tokensPendientes);
+        
         return usuarioRepository.save(usuario);
     }
 
+    private void validarOrdenesPendientes(Usuario usuario) {
+
+        if (usuario.getRol() != null
+                && ("Técnico".equals(usuario.getRol().getNombre())
+                || "Tecnico".equals(usuario.getRol().getNombre()))) {
+
+            boolean tieneOrdenesPendientes
+                    = ordenRepository
+                            .existsByTecnico_IdUsuarioAndEstadoActualIn(
+                                    usuario.getIdUsuario(),
+                                    java.util.List.of(
+                                            "Por recibir",
+                                            "Recibido",
+                                            "En diagnóstico",
+                                            "Pendiente de aprobación",
+                                            "Reparación autorizada",
+                                            "En reparación",
+                                            "Listo para entregar",
+                                            "Pendiente de devolución"
+                                    ));
+
+            if (tieneOrdenesPendientes) {
+                throw new IllegalStateException(
+                        "El técnico tiene órdenes pendientes. "
+                        + "Debés resolverlas o reasignarlas antes de continuar.");
+            }
+        }
+    }
+
+    public void validarContrasena(String contrasena) {
+
+        if (contrasena == null || contrasena.length() < 8) {
+            throw new IllegalArgumentException(
+                    "La contraseña debe tener al menos 8 caracteres.");
+        }
+
+        if (contrasena.getBytes(
+                java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+
+            throw new IllegalArgumentException(
+                    "La contraseña no puede superar los 72 bytes.");
+        }
+    }
 }

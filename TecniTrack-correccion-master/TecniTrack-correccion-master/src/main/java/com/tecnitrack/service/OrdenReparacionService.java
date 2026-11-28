@@ -251,7 +251,8 @@ public class OrdenReparacionService {
     public OrdenReparacion asignarTecnico(
             Long idOrden,
             Long idTecnico,
-            String correoAdministrador) {
+            String correoAdministrador,
+            String motivo) {
 
         Usuario administrador = usuarioRepository
                 .findByCorreo(correoAdministrador)
@@ -267,7 +268,8 @@ public class OrdenReparacionService {
                     "Solo un administrador activo puede asignar órdenes.");
         }
 
-        Usuario tecnico = usuarioRepository.findById(idTecnico)
+        Usuario tecnico = usuarioRepository
+                .buscarUsuarioParaActualizacion(idTecnico)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "El técnico seleccionado no existe."));
 
@@ -310,6 +312,12 @@ public class OrdenReparacionService {
                     "La orden ya está asignada a este técnico.");
         }
 
+        // Validar el motivo cuando sea una reasignación
+        if (tecnicoAnterior != null) {
+            validarCampo(motivo, "El motivo de reasignación");
+            validarLongitud(motivo, 500, "El motivo de reasignación");
+        }
+
         // Actualizar el técnico responsable.
         orden.setTecnico(tecnico);
         OrdenReparacion ordenGuardada = ordenRepository.save(orden);
@@ -321,6 +329,8 @@ public class OrdenReparacionService {
         historial.setTecnicoNuevo(tecnico);
         historial.setAdministrador(administrador);
         historial.setFechaCambio(LocalDateTime.now());
+        historial.setMotivo(
+                tecnicoAnterior != null ? motivo.trim() : null);
 
         historialAsignacionRepository.save(historial);
 
@@ -334,7 +344,7 @@ public class OrdenReparacionService {
             String correoTecnico) {
 
         Usuario tecnico = usuarioRepository
-                .findByCorreo(correoTecnico)
+                .buscarUsuarioPorCorreoParaActualizacion(correoTecnico)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró al técnico."));
 

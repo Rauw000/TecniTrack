@@ -302,17 +302,24 @@ public class TecnicoController {
         // Buscar el diagnóstico asociado a la orden
         Diagnostico diagnostico = diagnosticoRepository
                 .findByOrden_IdOrden(id)
-                .orElseThrow(() -> new IllegalStateException(
-                "La orden no tiene un diagnóstico registrado."));
+                .orElse(null);
 
-// Preparar la descripción sugerida
+        if (diagnostico == null) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Debés registrar un diagnóstico antes de cotizar.");
+
+            return "redirect:/tecnico/ordenes";
+        }
+
+        // Preparar la descripción sugerida
         String descripcionSugerida
                 = "Diagnóstico:\n"
                 + diagnostico.getDescripcion()
                 + "\n\nReparación recomendada:\n"
                 + diagnostico.getReparacionRecomendada();
 
-// Enviar la información al formulario
+        // Enviar la información al formulario
         model.addAttribute("orden", orden);
         model.addAttribute("descripcionSugerida", descripcionSugerida);
 
@@ -417,7 +424,146 @@ public class TecnicoController {
         return "tecnico/ver-cotizacion";
     }
 
-    // HU15 - Enviar cotización al cliente
+    // Mostrar formulario para editar una cotización
+    @GetMapping("/ordenes/{id}/cotizacion/editar")
+    public String formularioEditarCotizacion(
+            @PathVariable Long id,
+            Principal principal,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario tecnico = usuarioRepository
+                .findByCorreo(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException(
+                "Técnico no encontrado."));
+
+        if (!Boolean.TRUE.equals(tecnico.getActivo())
+                || tecnico.getRol() == null
+                || !("Técnico".equals(tecnico.getRol().getNombre())
+                || "Tecnico".equals(tecnico.getRol().getNombre()))) {
+
+            throw new AccessDeniedException(
+                    "Solo un técnico activo puede editar cotizaciones.");
+        }
+
+        var cotizacion = cotizacionRepository
+                .findByOrden_IdOrden(id)
+                .orElse(null);
+
+        if (cotizacion == null) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "La cotización no existe.");
+
+            return "redirect:/tecnico/ordenes";
+        }
+
+        OrdenReparacion orden = cotizacion.getOrden();
+
+        // Verificar permisos
+        if (orden.getTecnico() == null
+                || !orden.getTecnico().getIdUsuario()
+                        .equals(tecnico.getIdUsuario())) {
+
+            throw new AccessDeniedException(
+                    "No tenés permiso para editar esta cotización.");
+        }
+
+        // Validar que sea un borrador
+        if (!"Borrador".equals(cotizacion.getEstado())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Solo se pueden editar cotizaciones en borrador.");
+
+            return "redirect:/tecnico/ordenes/"
+                    + id + "/cotizacion/ver";
+        }
+
+        if (!"En diagnóstico".equals(orden.getEstadoActual())
+                || !diagnosticoRepository.existsByOrden_IdOrden(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "La orden no está disponible para edición.");
+
+            return "redirect:/tecnico/ordenes/"
+                    + id + "/cotizacion/ver";
+        }
+
+        model.addAttribute("orden", orden);
+        model.addAttribute("cotizacion", cotizacion);
+
+        model.addAttribute("detalles",
+                detalleCotizacionRepository
+                        .findByCotizacion_IdCotizacion(
+                                cotizacion.getIdCotizacion()));
+
+        return "tecnico/editar-cotizacion";
+    }
+
+    // Guardar los cambios de una cotización
+    @PostMapping("/ordenes/{id}/cotizacion/editar")
+    public String guardarEdicionCotizacion(
+            @PathVariable Long id,
+            @RequestParam String descripcion,
+            @RequestParam List<String> conceptos,
+            @RequestParam List<BigDecimal> costos,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            cotizacionService.editarCotizacion(
+                    id,
+                    principal.getName(),
+                    descripcion,
+                    conceptos,
+                    costos);
+
+            redirectAttributes.addFlashAttribute(
+                    "exito",
+                    "Cotización actualizada correctamente.");
+
+            return "redirect:/tecnico/ordenes/"
+                    + id + "/cotizacion/ver";
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", e.getMessage());
+
+            return "redirect:/tecnico/ordenes/"
+                    + id + "/cotizacion/editar";
+        }
+    }
+    // Eliminar una cotización en borrador
+
+    @PostMapping("/ordenes/{id}/cotizacion/eliminar")
+    public String eliminarCotizacion(
+            @PathVariable Long id,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            cotizacionService.eliminarCotizacion(
+                    id,
+                    principal.getName());
+
+            redirectAttributes.addFlashAttribute(
+                    "exito",
+                    "Borrador eliminado correctamente.");
+
+            return "redirect:/tecnico/ordenes";
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", e.getMessage());
+
+            return "redirect:/tecnico/ordenes/"
+                    + id + "/cotizacion/ver";
+        }
+    }
+
+    // Enviar cotización al cliente
     @PostMapping("/ordenes/{id}/cotizacion/enviar")
     public String enviarCotizacion(
             @PathVariable Long id,
@@ -425,35 +571,27 @@ public class TecnicoController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            // Buscar la cotización asociada a la orden
-            var cotizacion = cotizacionRepository
-                    .findByOrden_IdOrden(id)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                    "La orden no tiene una cotización registrada."));
 
-            // Enviar la cotización
             cotizacionService.enviarCotizacion(
-                    cotizacion.getIdCotizacion(),
-                    principal.getName()
-            );
+                    id,
+                    principal.getName());
 
             redirectAttributes.addFlashAttribute(
                     "exito",
-                    "Cotización enviada correctamente. "
-                    + "La orden está pendiente de aprobación."
-            );
+                    "Cotización enviada correctamente.");
 
         } catch (IllegalArgumentException e) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage()
-            );
+                    "error",
+                    e.getMessage());
         }
 
-        return "redirect:/tecnico/ordenes/" + id + "/cotizacion/ver";
+        return "redirect:/tecnico/ordenes/"
+                + id + "/cotizacion/ver";
     }
 
-    // HU16 - Cambiar estado de una reparación
+    // Cambiar estado de una reparación
     @PostMapping("/ordenes/{id}/estado")
     public String cambiarEstadoReparacion(
             @PathVariable Long id,

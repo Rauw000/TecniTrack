@@ -7,7 +7,7 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1">
 
-        <title>Estadísticas de satisfacción | TecniTrack</title>
+        <title>Estadísticas generales | TecniTrack</title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -27,14 +27,318 @@
             <!-- Encabezado -->
             <div class="mb-4">
                 <h2 class="fw-bold">
-                    Estadísticas de satisfacción
+                    Estadísticas generales
                 </h2>
 
                 <p class="text-muted">
-                    Consultá las calificaciones y opiniones
-                    de los clientes de TecniTrack.
+                    Consultá el rendimiento, las órdenes de reparación,
+                    las citas y la satisfacción de los clientes.
                 </p>
             </div>
+
+            <!-- Filtro por período -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Filtrar estadísticas
+                    </h5>
+
+                    <div class="alert alert-warning"
+                         th:if="${errorPeriodo != null}"
+                         th:text="${errorPeriodo}">
+                    </div>
+
+                    <form method="get"
+                          th:action="@{/admin/valoraciones}"
+                          class="row g-3 align-items-end">
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">Desde</label>
+
+                            <input type="date"
+                                   name="desde"
+                                   class="form-control"
+                                   th:value="${desde}"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">Hasta</label>
+
+                            <input type="date"
+                                   name="hasta"
+                                   class="form-control"
+                                   th:value="${hasta}"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Aplicar filtros
+                            </button>
+
+                            <a th:href="@{/admin/valoraciones}"
+                               class="btn btn-outline-secondary">
+                                Restablecer
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Estadísticas de órdenes -->
+            <h4 class="fw-bold mb-3">
+                Órdenes de reparación
+            </h4>
+
+            <p class="text-muted">
+                Órdenes solicitadas durante el período seleccionado,
+                según su estado actual.
+            </p>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Órdenes registradas
+                            </h6>
+
+                            <h2 class="fw-bold text-primary"
+                                th:text="${totalOrdenesPeriodo}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Órdenes finalizadas
+                            </h6>
+
+                            <h2 class="fw-bold text-success"
+                                th:text="${ordenesFinalizadas}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Órdenes abiertas
+                            </h6>
+
+                            <h2 class="fw-bold text-warning"
+                                th:text="${ordenesAbiertas}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Distribución de órdenes -->
+            <div class="card border-0 shadow-sm mb-5">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Distribución por estado
+                    </h5>
+
+                    <div class="alert alert-info"
+                         th:if="${estadisticasOrdenes.isEmpty()}">
+                        No hay órdenes durante este período.
+                    </div>
+
+                    <div class="mb-3"
+                         th:each="entrada : ${estadisticasOrdenes}">
+
+                        <div class="d-flex justify-content-between mb-1">
+
+                            <span th:text="${entrada.key}"></span>
+
+                            <strong th:text="${entrada.value}"></strong>
+
+                        </div>
+
+                        <div class="progress" style="height: 12px;">
+
+                            <div class="progress-bar bg-primary"
+                                 th:style="|width: ${totalOrdenesPeriodo > 0
+                                 ? entrada.value * 100.0 / totalOrdenesPeriodo
+                                 : 0}%;|">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Estadísticas de citas -->
+            <h4 class="fw-bold mb-3">
+                Estadísticas de citas
+            </h4>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">Total de citas</h6>
+
+                            <h2 class="fw-bold text-primary"
+                                th:text="${totalCitas}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">Asistidas</h6>
+
+                            <h2 class="fw-bold text-success"
+                                th:text="${citasAsistidas}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">No asistidas</h6>
+
+                            <h2 class="fw-bold text-danger"
+                                th:text="${citasNoAsistidas}">
+                                0
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+
+                            <h6 class="text-muted">
+                                Tasa de asistencia
+                            </h6>
+
+                            <h2 class="fw-bold text-success"
+                                th:text="${citasEvaluadas > 0
+                                ? #numbers.formatDecimal(tasaAsistencia, 1, 1) + '%'
+                                : 'Sin datos'}">
+                            </h2>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Distribución de citas -->
+            <div class="card border-0 shadow-sm mb-5">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Distribución de citas por estado
+                    </h5>
+
+                    <div class="alert alert-info"
+                         th:if="${estadisticasCitas.isEmpty()}">
+                        No hay citas durante este período.
+                    </div>
+
+                    <div class="mb-3"
+                         th:each="entrada : ${estadisticasCitas}">
+
+                        <div class="d-flex justify-content-between mb-1">
+
+                            <span th:text="${entrada.key}"></span>
+
+                            <strong th:text="${entrada.value}"></strong>
+
+                        </div>
+
+                        <div class="progress" style="height: 12px;">
+
+                            <div class="progress-bar bg-success"
+                                 th:style="|width: ${totalCitas > 0
+                                 ? entrada.value * 100.0 / totalCitas
+                                 : 0}%;|">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <h4 class="fw-bold mb-3">
+                Satisfacción de los clientes
+            </h4>
+
+            <p class="text-muted">
+                Estadísticas históricas generales de las valoraciones.
+                No se ven afectadas por el filtro de fechas.
+            </p>
 
             <!-- Tarjetas de resumen -->
             <div class="row g-4 mb-5">

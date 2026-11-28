@@ -46,7 +46,7 @@ public class EntregaEquipoService {
 
         // Verificar que sea un administrador activo
         Usuario administrador = usuarioRepository
-                .findByCorreo(correoAdministrador)
+                .buscarUsuarioPorCorreoParaActualizacion(correoAdministrador)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró al administrador."));
 
@@ -60,7 +60,8 @@ public class EntregaEquipoService {
         }
 
         // Buscar la orden
-        OrdenReparacion orden = ordenRepository.findById(idOrden)
+        OrdenReparacion orden = ordenRepository
+                .buscarOrdenParaAsignacion(idOrden)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "La orden de reparación no existe."));
 

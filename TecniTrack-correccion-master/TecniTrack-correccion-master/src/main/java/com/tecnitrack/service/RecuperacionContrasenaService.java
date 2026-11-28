@@ -70,6 +70,7 @@ public class RecuperacionContrasenaService {
     }
 
     // Solicitar un enlace de recuperación
+    @Transactional
     public void solicitarRecuperacion(String correo) {
 
         if (correo == null || correo.isBlank()) {
@@ -77,7 +78,8 @@ public class RecuperacionContrasenaService {
         }
 
         var usuarioOptional = usuarioRepository
-                .findByCorreo(correo.trim().toLowerCase(java.util.Locale.ROOT));
+                .buscarUsuarioPorCorreoParaActualizacion(
+                        correo.trim().toLowerCase(java.util.Locale.ROOT));
 
         if (usuarioOptional.isEmpty()) {
             return;
@@ -166,11 +168,7 @@ public class RecuperacionContrasenaService {
             String nuevaContrasena,
             String confirmarContrasena) {
 
-        if (nuevaContrasena == null
-                || nuevaContrasena.length() < 8) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos 8 caracteres.");
-        }
+        usuarioService.validarContrasena(nuevaContrasena);
 
         if (!nuevaContrasena.equals(confirmarContrasena)) {
             throw new IllegalArgumentException(
@@ -181,6 +179,17 @@ public class RecuperacionContrasenaService {
             throw new IllegalArgumentException(
                     "El enlace de recuperación no es válido.");
         }
+        // Obtener el usuario asociado al token
+        Long idUsuarioToken = tokenRepository
+                .buscarIdUsuarioPorTokenHash(calcularHash(token))
+                .orElseThrow(() -> new IllegalArgumentException(
+                "El enlace de recuperación no es válido."));
+
+        // Bloquear al usuario antes de bloquear el token
+        Usuario usuario = usuarioRepository
+                .buscarUsuarioParaActualizacion(idUsuarioToken)
+                .orElseThrow(() -> new IllegalArgumentException(
+                "El enlace de recuperación no es válido."));
 
         TokenRecuperacion registro = tokenRepository
                 .findWithLockByTokenHash(calcularHash(token))
@@ -190,8 +199,7 @@ public class RecuperacionContrasenaService {
         if (registro.isUtilizado()
                 || !registro.getFechaExpiracion()
                         .isAfter(LocalDateTime.now())
-                || !Boolean.TRUE.equals(
-                        registro.getUsuario().getActivo())) {
+                || !Boolean.TRUE.equals(usuario.getActivo())) {
 
             throw new IllegalArgumentException(
                     "El enlace ha vencido o ya fue utilizado.");
@@ -200,17 +208,5 @@ public class RecuperacionContrasenaService {
         usuarioService.restablecerContrasena(
                 registro.getUsuario().getIdUsuario(),
                 nuevaContrasena);
-
-        // Invalidar todos los enlaces pendientes del usuario
-        Long idUsuario = registro.getUsuario().getIdUsuario();
-
-        var tokensPendientes = tokenRepository
-                .findByUsuario_IdUsuarioAndUtilizadoFalse(idUsuario);
-
-        for (TokenRecuperacion tokenPendiente : tokensPendientes) {
-            tokenPendiente.setUtilizado(true);
-        }
-
-        tokenRepository.saveAll(tokensPendientes);
     }
 }

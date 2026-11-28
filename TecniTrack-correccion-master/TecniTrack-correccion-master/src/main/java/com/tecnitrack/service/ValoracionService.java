@@ -35,7 +35,8 @@ public class ValoracionService {
             String comentario) {
 
         // Verificar que el cliente exista y esté activo
-        Usuario cliente = usuarioRepository.findByCorreo(correoCliente)
+        Usuario cliente = usuarioRepository
+                .buscarUsuarioPorCorreoParaActualizacion(correoCliente)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "El cliente no existe."));
 
@@ -57,7 +58,8 @@ public class ValoracionService {
         }
 
         // Buscar la orden
-        OrdenReparacion orden = ordenRepository.findById(idOrden)
+        OrdenReparacion orden = ordenRepository
+                .buscarOrdenParaAsignacion(idOrden)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "La orden de reparación no existe."));
 

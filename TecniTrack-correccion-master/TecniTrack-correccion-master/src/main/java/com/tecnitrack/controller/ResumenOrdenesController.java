@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.tecnitrack.domain.OrdenReparacion;
+import com.tecnitrack.repository.HistorialAsignacionRepository;
+import com.tecnitrack.domain.HistorialAsignacion;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin/ordenes")
@@ -23,15 +27,18 @@ public class ResumenOrdenesController {
     private final OrdenReparacionRepository ordenRepository;
     private final UsuarioRepository usuarioRepository;
     private final OrdenReparacionService ordenService;
+    private final HistorialAsignacionRepository historialAsignacionRepository;
 
     public ResumenOrdenesController(
             OrdenReparacionRepository ordenRepository,
             UsuarioRepository usuarioRepository,
-            OrdenReparacionService ordenService) {
+            OrdenReparacionService ordenService,
+            HistorialAsignacionRepository historialAsignacionRepository) {
 
         this.ordenRepository = ordenRepository;
         this.usuarioRepository = usuarioRepository;
         this.ordenService = ordenService;
+        this.historialAsignacionRepository = historialAsignacionRepository;
     }
 
     @GetMapping("/resumen")
@@ -72,12 +79,50 @@ public class ResumenOrdenesController {
 
         model.addAttribute("tecnicos", tecnicos);
 
+        // Obtener la carga de trabajo de cada técnico
+        java.util.Map<Long, Long> cargaTecnicos
+                = new java.util.HashMap<>();
+
+        // Inicializar todos los técnicos con cero órdenes
+        for (Usuario tecnico : tecnicos) {
+            cargaTecnicos.put(tecnico.getIdUsuario(), 0L);
+        }
+
+        // Obtener las cantidades de órdenes abiertas
+        for (Object[] fila : ordenRepository
+                .contarOrdenesAbiertasPorTecnico(
+                        List.copyOf(conteos.keySet()))) {
+
+            cargaTecnicos.put((Long) fila[0], (Long) fila[1]);
+        }
+
+        model.addAttribute("cargaTecnicos", cargaTecnicos);
+
         if (estado != null && conteos.containsKey(estado)) {
-            model.addAttribute(
-                    "ordenes",
-                    ordenRepository.findByEstadoActual(estado)
-            );
+
+            List<OrdenReparacion> ordenes
+                    = ordenRepository.findByEstadoActual(estado);
+
+            model.addAttribute("ordenes", ordenes);
             model.addAttribute("estadoSeleccionado", estado);
+
+            List<Long> idsOrdenes = ordenes.stream()
+                    .map(OrdenReparacion::getIdOrden)
+                    .toList();
+
+            Map<Long, List<HistorialAsignacion>> historiales
+                    = new java.util.HashMap<>();
+
+            if (!idsOrdenes.isEmpty()) {
+
+                historiales = historialAsignacionRepository
+                        .buscarHistorialPorOrdenes(idsOrdenes)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                h -> h.getOrden().getIdOrden()));
+            }
+
+            model.addAttribute("historiales", historiales);
         }
 
         return "admin/resumen-ordenes";
@@ -88,6 +133,7 @@ public class ResumenOrdenesController {
     public String asignarTecnico(
             @PathVariable Long id,
             @RequestParam Long idTecnico,
+            @RequestParam(required = false) String motivo,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
@@ -105,7 +151,8 @@ public class ResumenOrdenesController {
             ordenService.asignarTecnico(
                     id,
                     idTecnico,
-                    principal.getName()
+                    principal.getName(),
+                    motivo
             );
 
             redirectAttributes.addFlashAttribute(

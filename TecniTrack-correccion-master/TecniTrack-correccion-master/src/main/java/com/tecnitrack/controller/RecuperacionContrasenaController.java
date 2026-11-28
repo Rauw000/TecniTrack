@@ -33,18 +33,17 @@ public class RecuperacionContrasenaController {
         try {
             recuperacionService.solicitarRecuperacion(correo);
 
-            redirectAttributes.addFlashAttribute(
-                    "exito",
-                    "Si el correo está registrado y la cuenta está activa, "
-                    + "recibirás un enlace de recuperación.");
-
         } catch (IllegalStateException e) {
 
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    "No fue posible procesar la solicitud en este momento. "
-                    + "Intentá nuevamente más tarde.");
+            org.slf4j.LoggerFactory
+                    .getLogger(RecuperacionContrasenaController.class)
+                    .warn("No se pudo procesar una solicitud de recuperación.");
         }
+
+        redirectAttributes.addFlashAttribute(
+                "exito",
+                "Si el correo está registrado y la cuenta está activa, "
+                + "recibirás un enlace de recuperación.");
 
         return "redirect:/recuperar-contrasena";
     }

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 @Repository
 public interface OrdenReparacionRepository
@@ -54,9 +55,33 @@ public interface OrdenReparacionRepository
             findByTecnicoIsNullAndEstadoActualOrderByFechaSolicitudAsc(
                     String estadoActual);
 
-// Bloquear una orden durante la autoasignación
+    // Bloquear una orden durante la autoasignación
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM OrdenReparacion o WHERE o.idOrden = :idOrden")
     Optional<OrdenReparacion> buscarOrdenParaAsignacion(
             @Param("idOrden") Long idOrden);
+
+    // Verificar si un técnico tiene órdenes pendientes
+    boolean existsByTecnico_IdUsuarioAndEstadoActualIn(
+            Long idUsuario,
+            List<String> estados);
+
+    // Contar las órdenes abiertas agrupadas por técnico
+    @Query("SELECT o.tecnico.idUsuario, COUNT(o) "
+            + "FROM OrdenReparacion o "
+            + "WHERE o.tecnico IS NOT NULL "
+            + "AND o.estadoActual IN :estados "
+            + "GROUP BY o.tecnico.idUsuario")
+    List<Object[]> contarOrdenesAbiertasPorTecnico(
+            @Param("estados") List<String> estados);
+
+    // Estadísticas de órdenes por estado y rango de fechas
+    @Query("SELECT o.estadoActual, COUNT(o) "
+            + "FROM OrdenReparacion o "
+            + "WHERE o.fechaSolicitud >= :inicio "
+            + "AND o.fechaSolicitud < :fin "
+            + "GROUP BY o.estadoActual")
+    List<Object[]> contarOrdenesPorPeriodo(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("fin") LocalDateTime fin);
 }

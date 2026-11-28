@@ -43,7 +43,10 @@ public class UsuarioActivoFilter extends OncePerRequestFilter {
                     .orElse(null);
 
             if (usuario == null
-                    || !Boolean.TRUE.equals(usuario.getActivo())) {
+                    || !Boolean.TRUE.equals(usuario.getActivo())
+                    || usuario.getRol() == null
+                    || usuario.getRol().getNombre() == null
+                    || usuario.getRol().getNombre().isBlank()) {
 
                 new SecurityContextLogoutHandler().logout(
                         request, response, authentication);

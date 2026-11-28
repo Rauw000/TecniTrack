@@ -21,4 +21,31 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Cita c where c.idCita = :id")
     Optional<Cita> buscarParaDecision(@Param("id") Long id);
+
+    // Verificar si el cliente ya tiene una cita activa en ese horario
+    boolean existsByCliente_IdUsuarioAndFechaHoraAndEstadoIn(
+            Long idCliente,
+            LocalDateTime fechaHora,
+            List<String> estados);
+
+    @Query("SELECT c.fechaHora FROM Cita c "
+            + "WHERE c.fechaHora >= :inicio "
+            + "AND c.fechaHora < :fin "
+            + "AND (c.horarioConfirmado IS NOT NULL "
+            + "OR (c.cliente.idUsuario = :idCliente "
+            + "AND c.estado = 'Pendiente'))")
+    List<LocalDateTime> buscarHorariosOcupados(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("fin") LocalDateTime fin,
+            @Param("idCliente") Long idCliente);
+    
+    // Estadísticas de citas por estado y rango de fechas
+    @Query("SELECT c.estado, COUNT(c) "
+            + "FROM Cita c "
+            + "WHERE c.fechaHora >= :inicio "
+            + "AND c.fechaHora < :fin "
+            + "GROUP BY c.estado")
+    List<Object[]> contarCitasPorPeriodo(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("fin") LocalDateTime fin);
 }

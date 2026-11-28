@@ -212,17 +212,8 @@ public class SolicitudController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            // Verificar que la solicitud pertenece al cliente
-            ordenService.obtenerDetalleCliente(
-                    id, principal.getName());
-
-            var cotizacion = cotizacionRepository
-                    .findByOrden_IdOrden(id)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                    "La cotización no existe."));
-
             aprobacionCotizacionService.responderCotizacion(
-                    cotizacion.getIdCotizacion(),
+                    id,
                     principal.getName(),
                     true
             );
@@ -251,17 +242,8 @@ public class SolicitudController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            // Verificar que la solicitud pertenece al cliente
-            ordenService.obtenerDetalleCliente(
-                    id, principal.getName());
-
-            var cotizacion = cotizacionRepository
-                    .findByOrden_IdOrden(id)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                    "La cotización no existe."));
-
             aprobacionCotizacionService.responderCotizacion(
-                    cotizacion.getIdCotizacion(),
+                    id,
                     principal.getName(),
                     false
             );

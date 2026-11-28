@@ -12,4 +12,7 @@ public interface DetalleCotizacionRepository
     // Consultar los conceptos de una cotización
     List<DetalleCotizacion> findByCotizacion_IdCotizacion(
             Long idCotizacion);
+
+    // Eliminar los conceptos de una cotización
+    void deleteByCotizacion_IdCotizacion(Long idCotizacion);
 }

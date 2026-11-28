@@ -172,6 +172,13 @@
                                                 Asignar técnico
                                             </button>
 
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    th:attr="data-bs-target='#historial-' + ${orden.idOrden}">
+                                                Ver historial
+                                            </button>
+
                                             <span th:if="${orden.tecnico == null
                                                   and orden.estadoActual != 'Recibido'}"
                                                   class="text-muted">
@@ -184,6 +191,131 @@
                                 </tbody>
 
                             </table>
+
+                            <!-- Ventanas emergentes del historial de asignaciones -->
+                            <div th:each="orden : ${ordenes}">
+
+                                <div class="modal fade"
+                                     th:id="'historial-' + ${orden.idOrden}"
+                                     tabindex="-1"
+                                     aria-hidden="true">
+
+                                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+                                        <div class="modal-content">
+
+                                            <div class="modal-header">
+
+                                                <h5 class="modal-title fw-bold">
+                                                    Historial de asignaciones
+                                                </h5>
+
+                                                <button type="button"
+                                                        class="btn-close"
+                                                        data-bs-dismiss="modal"
+                                                        aria-label="Cerrar">
+                                                </button>
+
+                                            </div>
+
+                                            <div class="modal-body"
+                                                 th:with="historial=${historiales[orden.idOrden]}">
+
+                                                <p class="text-muted">
+                                                    Orden:
+                                                    <strong th:text="${orden.numeroOrden}"></strong>
+                                                </p>
+
+                                                <!-- Sin registros -->
+                                                <div class="alert alert-info"
+                                                     th:if="${historial == null or #lists.isEmpty(historial)}">
+
+                                                    Esta orden todavía no tiene asignaciones registradas.
+
+                                                </div>
+
+                                                <!-- Registros del historial -->
+                                                <div class="card border mb-3"
+                                                     th:each="registro : ${historial}">
+
+                                                    <div class="card-body">
+
+                                                        <div class="d-flex justify-content-between flex-wrap mb-3">
+
+                                                            <h6 class="fw-bold text-primary"
+                                                                th:text="${registro.tecnicoAnterior != null
+                                                                ? 'Reasignación'
+                                                                : (registro.administrador == null
+                                                                ? 'Autoasignación'
+                                                                : 'Asignación inicial')}">
+                                                            </h6>
+
+                                                            <small class="text-muted"
+                                                                   th:text="${#temporals.format(registro.fechaCambio, 'dd/MM/yyyy HH:mm')}">
+                                                            </small>
+
+                                                        </div>
+
+                                                        <p class="mb-2">
+                                                            <strong>Técnico anterior:</strong>
+
+                                                            <span th:text="${registro.tecnicoAnterior != null
+                                                                  ? registro.tecnicoAnterior.nombre
+                                                                  : 'Sin asignar'}">
+                                                            </span>
+                                                        </p>
+
+                                                        <p class="mb-2">
+                                                            <strong>Nuevo técnico:</strong>
+
+                                                            <span th:text="${registro.tecnicoNuevo.nombre}">
+                                                            </span>
+                                                        </p>
+
+                                                        <p class="mb-2">
+                                                            <strong>Responsable:</strong>
+
+                                                            <span th:text="${registro.administrador != null
+                                                                  ? registro.administrador.nombre
+                                                                  : 'Autoasignación del técnico'}">
+                                                            </span>
+                                                        </p>
+
+                                                        <div class="bg-light rounded p-3 mt-3"
+                                                             th:if="${registro.motivo != null
+                                                             and !registro.motivo.isBlank()}">
+
+                                                            <strong>Motivo de reasignación:</strong>
+
+                                                            <p class="mb-0 mt-1"
+                                                               th:text="${registro.motivo}">
+                                                            </p>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                            <div class="modal-footer">
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        data-bs-dismiss="modal">
+                                                    Cerrar
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
 
                             <!-- Ventanas emergentes para asignar técnicos -->
                             <div th:each="orden : ${ordenes}">
@@ -241,7 +373,7 @@
 
                                                         <option th:each="tecnico : ${tecnicos}"
                                                                 th:value="${tecnico.idUsuario}"
-                                                                th:text="${tecnico.nombre}">
+                                                                th:text="|${tecnico.nombre} — ${cargaTecnicos[tecnico.idUsuario]} órdenes abiertas|">
                                                         </option>
 
                                                     </select>
@@ -276,6 +408,26 @@
                                     </div>
 
                                 </div>
+
+                            </div>
+
+                            <!-- Motivo obligatorio de reasignación -->
+                            <div class="mt-3" th:if="${orden.tecnico != null}">
+
+                                <label class="form-label fw-semibold">
+                                    Motivo de reasignación *
+                                </label>
+
+                                <textarea name="motivo"
+                                          class="form-control"
+                                          rows="3"
+                                          maxlength="500"
+                                          placeholder="Indicá por qué estás reasignando esta orden"
+                                          required></textarea>
+
+                                <small class="text-muted">
+                                    El motivo quedará registrado en el historial.
+                                </small>
 
                             </div>
 

@@ -35,7 +35,7 @@ public class EstadoReparacionService {
             String nuevoEstado) {
 
         Usuario tecnico = usuarioRepository
-                .findByCorreo(correoTecnico)
+                .buscarUsuarioPorCorreoParaActualizacion(correoTecnico)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "El técnico no existe."));
 
@@ -48,7 +48,8 @@ public class EstadoReparacionService {
                     "Solo un técnico activo puede actualizar reparaciones.");
         }
 
-        OrdenReparacion orden = ordenRepository.findById(idOrden)
+        OrdenReparacion orden = ordenRepository
+                .buscarOrdenParaAsignacion(idOrden)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "La orden no existe."));
 
@@ -63,9 +64,7 @@ public class EstadoReparacionService {
         String estadoAnterior = orden.getEstadoActual();
 
         boolean transicionValida
-                = ("Recibido".equals(estadoAnterior)
-                && "En diagnóstico".equals(nuevoEstado))
-                || ("Reparación autorizada".equals(estadoAnterior)
+                = ("Reparación autorizada".equals(estadoAnterior)
                 && "En reparación".equals(nuevoEstado))
                 || ("En reparación".equals(estadoAnterior)
                 && "Listo para entregar".equals(nuevoEstado));
