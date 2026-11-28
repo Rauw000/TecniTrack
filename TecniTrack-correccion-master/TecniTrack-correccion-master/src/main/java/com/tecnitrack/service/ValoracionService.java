@@ -141,20 +141,10 @@ public class ValoracionService {
     @Transactional(readOnly = true)
     public double obtenerPromedioCalificaciones() {
 
-        List<Valoracion> valoraciones
-                = valoracionRepository.findAll();
+        Double promedio = valoracionRepository
+                .obtenerPromedioCalificaciones();
 
-        if (valoraciones.isEmpty()) {
-            return 0.0;
-        }
-
-        double suma = 0;
-
-        for (Valoracion valoracion : valoraciones) {
-            suma += valoracion.getCalificacion();
-        }
-
-        return suma / valoraciones.size();
+        return promedio != null ? promedio : 0.0;
     }
 
     // Cantidad de valoraciones según las estrellas

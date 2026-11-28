@@ -57,14 +57,19 @@ public class ResumenOrdenesController {
             "Pendiente de devolución"
         };
 
-        java.util.Map<String, Long> conteos
+        Map<String, Long> conteos
                 = new java.util.LinkedHashMap<>();
 
+      // Inicializar todos los estados con cero órdenes
         for (String estadoActual : estados) {
-            conteos.put(
-                    estadoActual,
-                    ordenRepository.countByEstadoActual(estadoActual)
-            );
+            conteos.put(estadoActual, 0L);
+        }
+
+     // Obtener todos los conteos en una sola consulta
+        for (Object[] fila : ordenRepository
+                .contarOrdenesPorEstado(List.of(estados))) {
+
+            conteos.put((String) fila[0], (Long) fila[1]);
         }
 
         model.addAttribute("conteos", conteos);

@@ -15,24 +15,15 @@
 
     <body class="bg-light tt-inner">
 
-        <nav class="navbar bg-white border-bottom py-3">
-            <div class="container">
-                <a class="navbar-brand fw-bold"
-                   th:href="@{/inicio}">
-                    TecniTrack
-                </a>
+        <nav th:replace="~{general/fragmentos :: headerTecnico('ordenes')}"></nav>
 
-                <a class="btn btn-outline-secondary"
-                   th:href="@{/tecnico/ordenes}">
-                    Volver a mis órdenes
-                </a>
-            </div>
-        </nav>
-
-        <main class="container py-5">
+        <main class="container py-4">
 
             <div class="mb-4">
-                <h2 class="fw-bold">Editar cotización</h2>
+                <p class="tt-statistics-eyebrow mb-1">
+                    PRESUPUESTO DE REPARACIÓN
+                </p>
+                <h1 class="fw-bold mb-2">Editar cotización</h1>
                 <p class="text-muted">
                     Actualizá los trabajos y costos de la cotización en borrador.
                 </p>
@@ -63,7 +54,18 @@
 
                     <p class="mb-0">
                         <strong>Estado:</strong>
-                        <span class="badge bg-primary"
+                        <span class="tt-status-badge"
+                              th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' :
+                              orden.estadoActual == 'Recibido' ? ' tt-status-received' :
+                              orden.estadoActual == 'En diagnóstico' ? ' tt-status-diagnosis' :
+                              orden.estadoActual == 'Pendiente de aprobación' ? ' tt-status-approval' :
+                              orden.estadoActual == 'Reparación autorizada' ? ' tt-status-authorized' :
+                              orden.estadoActual == 'En reparación' ? ' tt-status-repair' :
+                              orden.estadoActual == 'Listo para entregar' ? ' tt-status-ready' :
+                              orden.estadoActual == 'Pendiente de devolución' ? ' tt-status-return' :
+                              orden.estadoActual == 'Entregado' ? ' tt-status-finished' :
+                              orden.estadoActual == 'Devuelto sin reparación' ? ' tt-status-returned' :
+                              ' tt-status-other'}"
                               th:text="${orden.estadoActual}">
                         </span>
                     </p>
@@ -143,7 +145,7 @@
                             + Agregar concepto
                         </button>
 
-                        <div class="border-top pt-4 mb-4">
+                        <div class="bg-light border rounded-3 p-4 mb-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="fw-bold mb-0">
                                     Total estimado
@@ -156,7 +158,7 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2">
+                        <div class="d-flex justify-content-end flex-wrap gap-2">
 
                             <a th:href="@{/tecnico/ordenes/{id}/cotizacion/ver(id=${orden.idOrden})}"
                                class="btn btn-outline-secondary">
@@ -176,7 +178,8 @@
             </div>
 
         </main>
-
+        <footer th:replace="~{general/fragmentos :: footer}">
+        </footer>
         <script>
             function agregarConcepto() {
                 const contenedor = document.getElementById("conceptos");
@@ -256,6 +259,6 @@
             }
             calcularTotal();
         </script>
-
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

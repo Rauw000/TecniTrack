@@ -18,7 +18,7 @@
 
         <header th:replace="~{general/fragmentos :: headerAdmin('recepciones')}"></header>
 
-        <main class="container py-5">
+        <main class="container-fluid px-3 px-lg-5 py-4">
 
             <div class="mb-4">
                 <h2 class="fw-bold">
@@ -76,9 +76,18 @@
                                     </td>
 
                                     <td>
-                                        <span class="badge bg-warning text-dark"
-                                              th:text="${orden.estadoActual}">
-                                        </span>
+                                        <span class="tt-status-badge"
+                              th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' :
+                              orden.estadoActual == 'Recibido' ? ' tt-status-received' :
+                              orden.estadoActual == 'En diagnóstico' ? ' tt-status-diagnosis' :
+                              orden.estadoActual == 'Pendiente de aprobación' ? ' tt-status-approval' :
+                              orden.estadoActual == 'Reparación autorizada' ? ' tt-status-authorized' :
+                              orden.estadoActual == 'En reparación' ? ' tt-status-repair' :
+                              orden.estadoActual == 'Listo para entregar' ? ' tt-status-ready' :
+                              orden.estadoActual == 'Pendiente de devolución' ? ' tt-status-return' :
+                              orden.estadoActual == 'Entregado' ? ' tt-status-finished' :
+                              orden.estadoActual == 'Devuelto sin reparación' ? ' tt-status-returned' : ' tt-status-other'}"
+                              th:text="${orden.estadoActual}">Estado</span>
                                     </td>
 
                                     <td>
@@ -98,6 +107,7 @@
             </div>
 
         </main>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>

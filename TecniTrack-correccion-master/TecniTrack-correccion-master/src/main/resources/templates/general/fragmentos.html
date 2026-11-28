@@ -9,7 +9,8 @@
     <body>
         <!-- Encabezado reutilizable del administrador -->
         <nav th:fragment="headerAdmin(seccionActiva)"
-             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+             class="navbar navbar-expand-lg navbar-dark tt-navbar border-bottom py-3"
+             data-bs-theme="dark">
 
             <div class="container-fluid px-4 px-lg-5">
 
@@ -56,6 +57,14 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
+                               th:href="@{/admin/entregas}"
+                               th:classappend="${seccionActiva == 'entregas'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''">
+                                Entregas
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
                                th:href="@{/admin/servicios}"
                                th:classappend="${seccionActiva == 'servicios'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
                                th:attr="aria-current=${seccionActiva == 'servicios'} ? 'page' : null">
@@ -86,7 +95,7 @@
                                th:href="@{/admin/valoraciones}"
                                th:classappend="${seccionActiva == 'valoraciones'} ? ' active fw-bold text-primary border-bottom border-primary border-2' : ''"
                                th:attr="aria-current=${seccionActiva == 'valoraciones'} ? 'page' : null">
-                                Valoraciones
+                                Estadísticas
                             </a>
                         </li>
 
@@ -113,7 +122,8 @@
 
         <!-- Encabezado reutilizable del cliente -->
         <nav th:fragment="headerCliente(seccionActiva)"
-             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+             class="navbar navbar-expand-lg navbar-dark tt-navbar border-bottom py-3"
+             data-bs-theme="dark">
             <div class="container-fluid px-4 px-lg-5">
                 <a class="navbar-brand fw-bold" th:href="@{/inicio}">TecniTrack</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -161,7 +171,8 @@
 
         <!-- Encabezado reutilizable del tecnico -->
         <nav th:fragment="headerTecnico(seccionActiva)"
-             class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+             class="navbar navbar-expand-lg navbar-dark tt-navbar border-bottom py-3"
+             data-bs-theme="dark">
             <div class="container-fluid px-4 px-lg-5">
                 <a class="navbar-brand fw-bold" th:href="@{/inicio}">TecniTrack</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -196,6 +207,26 @@
                 </div>
             </div>
         </nav>
+        <!-- Footer reutilizable -->
+        <footer th:fragment="footer" class="tt-footer">
 
+            <div class="container-fluid px-3 px-lg-5
+                 d-flex flex-wrap justify-content-between
+                 align-items-center gap-2">
+
+                <div>
+                    <strong class="tt-footer-brand">TecniTrack</strong>
+                    <span class="tt-footer-description">
+                        | Gestión de reparaciones
+                    </span>
+                </div>
+
+                <small>
+                    Tecnología, confianza y seguimiento.
+                </small>
+
+            </div>
+
+        </footer>
     </body>
 </html>

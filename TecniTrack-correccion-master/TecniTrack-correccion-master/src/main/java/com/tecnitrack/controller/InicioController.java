@@ -7,6 +7,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import com.tecnitrack.repository.UsuarioRepository;
 import com.tecnitrack.repository.OrdenReparacionRepository;
+import com.tecnitrack.domain.OrdenReparacion;
+import com.tecnitrack.domain.Usuario;
+import java.util.List;
 
 @Controller
 public class InicioController {
@@ -53,43 +56,60 @@ public class InicioController {
 
         if (esAdministrador) {
 
+            // Consultar los usuarios activos una sola vez
+            List<Usuario> usuariosActivos
+                    = usuarioRepository.findByActivoTrue();
+
+            // Consultar todas las órdenes una sola vez
+            List<OrdenReparacion> todasOrdenes
+                    = ordenReparacionRepository
+                            .findAllByOrderByFechaSolicitudDesc();
+
+            // Filtrar órdenes por recibir
+            List<OrdenReparacion> ordenesPorRecibir
+                    = todasOrdenes.stream()
+                            .filter(o -> "Por recibir".equals(
+                            o.getEstadoActual()))
+                            .toList();
+
+            // Filtrar órdenes recibidas
+            List<OrdenReparacion> ordenesRecibidas
+                    = todasOrdenes.stream()
+                            .filter(o -> "Recibido".equals(
+                            o.getEstadoActual()))
+                            .toList();
+
+            // Estadísticas generales
             model.addAttribute("usuariosActivos",
-                    usuarioRepository.countByActivoTrue());
+                    usuariosActivos.size());
 
             model.addAttribute("totalOrdenes",
-                    ordenReparacionRepository.count());
+                    todasOrdenes.size());
 
             model.addAttribute("ordenesPorRecibir",
-                    ordenReparacionRepository
-                            .countByEstadoActual("Por recibir"));
+                    ordenesPorRecibir.size());
 
             model.addAttribute("ordenesRecibidas",
-                    ordenReparacionRepository
-                            .countByEstadoActual("Recibido"));
+                    ordenesRecibidas.size());
 
+            // Últimas cinco órdenes
             model.addAttribute("ordenesRecientes",
-                    ordenReparacionRepository
-                            .findTop5ByOrderByFechaSolicitudDesc());
+                    todasOrdenes.stream()
+                            .limit(5)
+                            .toList());
+
+            // Listas para las ventanas emergentes
             model.addAttribute("listaUsuariosActivos",
-                    usuarioRepository.findByActivoTrue());
+                    usuariosActivos);
 
-            // Todas las órdenes
             model.addAttribute("listaTodasOrdenes",
-                    ordenReparacionRepository
-                            .findAllByOrderByFechaSolicitudDesc());
+                    todasOrdenes);
 
-            // Órdenes por recibir
             model.addAttribute("listaOrdenesPorRecibir",
-                    ordenReparacionRepository
-                            .findByEstadoActualOrderByFechaSolicitudDesc(
-                                    "Por recibir"));
+                    ordenesPorRecibir);
 
-            // Órdenes recibidas
             model.addAttribute("listaOrdenesRecibidas",
-                    ordenReparacionRepository
-                            .findByEstadoActualOrderByFechaSolicitudDesc(
-                                    "Recibido"));
-
+                    ordenesRecibidas);
         }
 
         return "inicio";

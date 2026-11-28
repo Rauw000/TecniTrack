@@ -12,6 +12,8 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
               rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <link rel="stylesheet" th:href="@{/css/tecnitrack.css}">
     </head>
 
@@ -25,17 +27,54 @@
                     <div class="tt-sidebar-subtitle mt-1">Administrador</div>
                 </div>
                 <nav class="tt-nav" aria-label="Menú de administración">
-                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">Inicio</a>
-                    <a class="tt-nav-link" th:href="@{/admin/ordenes/resumen}">Órdenes</a>
-                    <a class="tt-nav-link" th:href="@{/admin/recepciones}">Recepciones</a>
-                    <a class="tt-nav-link" th:href="@{/admin/usuarios}">Usuarios</a>
-                    <a class="tt-nav-link" th:href="@{/admin/servicios}">Servicios</a>
-                    <a class="tt-nav-link" th:href="@{/admin/citas}">Citas</a>
-                    <a class="tt-nav-link" th:href="@{/admin/valoraciones}">Valoraciones</a>
+
+                    <a class="tt-nav-link active"
+                       th:href="@{/inicio}" aria-current="page">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Inicio
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/ordenes/resumen}">
+                        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Órdenes
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/recepciones}">
+                        <i class="bi bi-box-seam" aria-hidden="true"></i> Recepciones
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/entregas}">
+                        <i class="bi bi-truck" aria-hidden="true"></i> Entregas
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/usuarios}">
+                        <i class="bi bi-people" aria-hidden="true"></i> Usuarios
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/servicios}">
+                        <i class="bi bi-tools" aria-hidden="true"></i> Servicios
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/citas}">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i> Citas
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/admin/valoraciones}">
+                        <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Estadísticas
+                    </a>
+
                 </nav>
                 <div class="tt-sidebar-footer">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                        <button type="submit" class="tt-logout">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            Cerrar sesión
+                        </button>
                     </form>
                 </div>
             </aside>
@@ -46,14 +85,34 @@
                     <div class="tt-sidebar-subtitle mt-1">Panel del técnico</div>
                 </div>
                 <nav class="tt-nav" aria-label="Menú del técnico">
-                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">⌂ Inicio</a>
-                    <a class="tt-nav-link" th:href="@{/tecnico/ordenes}">▤ Mis órdenes</a>
-                    <a class="tt-nav-link" th:href="@{/tecnico/citas}">▦ Gestión de citas</a>
-                    <a class="tt-nav-link" th:href="@{/servicios}">◇ Servicios</a>
+
+                    <a class="tt-nav-link active"
+                       th:href="@{/inicio}" aria-current="page">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Inicio
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/tecnico/ordenes}">
+                        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Mis órdenes
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/tecnico/citas}">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i> Gestión de citas
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/servicios}">
+                        <i class="bi bi-tools" aria-hidden="true"></i> Servicios
+                    </a>
+
                 </nav>
                 <div class="tt-sidebar-footer">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                        <button type="submit" class="tt-logout">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            Cerrar sesión
+                        </button>
                     </form>
                 </div>
             </aside>
@@ -63,61 +122,94 @@
                     <div class="tt-sidebar-subtitle mt-1">Panel del cliente</div>
                 </div>
                 <nav class="tt-nav" aria-label="Menú del cliente">
-                    <a class="tt-nav-link active" th:href="@{/inicio}" aria-current="page">⌂ Inicio</a>
-                    <a class="tt-nav-link" th:href="@{/cliente/solicitudes/nueva}">＋ Nueva solicitud</a>
-                    <a class="tt-nav-link" th:href="@{/cliente/solicitudes/mis-solicitudes}">▤ Mis solicitudes</a>
-                    <a class="tt-nav-link" th:href="@{/cliente/citas}">▦ Mis citas</a>
-                    <a class="tt-nav-link" th:href="@{/usuario/perfil}">◉ Mi perfil</a>
-                    <a class="tt-nav-link" th:href="@{/servicios}">◇ Servicios</a>
+
+                    <a class="tt-nav-link active"
+                       th:href="@{/inicio}" aria-current="page">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Inicio
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/cliente/solicitudes/nueva}">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Nueva solicitud
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/cliente/solicitudes/mis-solicitudes}">
+                        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Mis solicitudes
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/cliente/citas}">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i> Mis citas
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/cliente/valoraciones}">
+                        <i class="bi bi-star" aria-hidden="true"></i> Mis valoraciones
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/usuario/perfil}">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i> Mi perfil
+                    </a>
+
+                    <a class="tt-nav-link"
+                       th:href="@{/servicios}">
+                        <i class="bi bi-tools" aria-hidden="true"></i> Servicios
+                    </a>
+
                 </nav>
                 <div class="tt-sidebar-footer">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="tt-logout">Cerrar sesión</button>
+                        <button type="submit" class="tt-logout">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            Cerrar sesión
+                        </button>
                     </form>
                 </div>
             </aside>
             <div class="tt-content-shell">
                 <main class="tt-main">
 
-
                     <!-- Encabezado moderno del administrador -->
                     <section sec:authorize="hasRole('Administrador')"
-                             class="mb-4">
+                             class="tt-role-heading mb-4">
 
-                        <div class="d-flex justify-content-between
-                             align-items-center flex-wrap gap-3">
+                        <div>
+                            <p class="tt-role-eyebrow mb-1">
+                                PANEL DE ADMINISTRACIÓN
+                            </p>
+
+                            <h1 class="tt-page-title mb-2">
+                                Resumen general
+                            </h1>
+
+                            <p class="tt-page-subtitle mb-0">
+                                Supervisá las operaciones de TecniTrack
+                                desde un solo lugar.
+                            </p>
+                        </div>
+
+                        <div class="tt-session-card">
+
+                            <span class="tt-session-dot"
+                                  aria-hidden="true"></span>
 
                             <div>
-                                <p class="text-uppercase fw-semibold mb-1"
-                                   style="color: #7770D9; font-size: 12px;">
-                                    Panel de control
-                                </p>
+                                <strong>Administrador</strong>
 
-                                <h2 class="fw-bold mb-2"
-                                    style="color: #171D35;">
-                                    Resumen general
-                                </h2>
-
-                                <p class="text-muted mb-0">
-                                    Supervisá las operaciones de TecniTrack
-                                    desde un solo lugar.
-                                </p>
-                            </div>
-
-                            <div class="bg-white rounded-3 shadow-sm
-                                 px-4 py-3">
-                                <div class="fw-semibold"
-                                     style="color: #171D35;">
-                                    Administrador
-                                </div>
-                                <small class="text-muted">
+                                <small class="d-block text-muted">
                                     Sesión activa
+                                </small>
+
+                                <small class="d-block text-muted"
+                                       th:text="${correo}">
                                 </small>
                             </div>
 
                         </div>
-                    </section>
 
+                    </section>
 
                     <!-- Encabezado para clientes y técnicos -->
                     <section sec:authorize="hasAnyRole('Cliente', 'Tecnico')" class="tt-role-heading mb-4">
@@ -148,7 +240,9 @@
                         <div class="row g-4">
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">＋</span>
+                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">
+                                        <i class="bi bi-plus-circle"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Nueva solicitud</h3>
                                     <p class="tt-role-card-description">Registrá un equipo para reparación.</p>
                                     <a class="tt-role-action" th:href="@{/cliente/solicitudes/nueva}">Registrar solicitud <span aria-hidden="true">→</span></a>
@@ -156,7 +250,9 @@
                             </div>
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">▤</span>
+                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Mis solicitudes</h3>
                                     <p class="tt-role-card-description">Consultá el estado de tus equipos.</p>
                                     <a class="tt-role-action" th:href="@{/cliente/solicitudes/mis-solicitudes}">Ver solicitudes <span aria-hidden="true">→</span></a>
@@ -164,7 +260,9 @@
                             </div>
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">◉</span>
+                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">
+                                        <i class="bi bi-person-circle"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Mi perfil</h3>
                                     <p class="tt-role-card-description">Consultá y actualizá tus datos.</p>
                                     <a class="tt-role-action" th:href="@{/usuario/perfil}">Ir a mi perfil <span aria-hidden="true">→</span></a>
@@ -172,7 +270,9 @@
                             </div>
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--green" aria-hidden="true">▦</span>
+                                    <span class="tt-role-icon tt-role-icon--green" aria-hidden="true">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Mis citas</h3>
                                     <p class="tt-role-card-description">Solicitá una cita para entregar o retirar equipos.</p>
                                     <a class="tt-role-action" th:href="@{/cliente/citas}">Gestionar mis citas <span aria-hidden="true">→</span></a>
@@ -194,7 +294,9 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalUsuarios"
                                         aria-label="Ver detalle de usuarios activos">
-                                    <span class="tt-stat-icon" aria-hidden="true">&#128101;</span>
+                                    <span class="tt-stat-icon" aria-hidden="true">
+                                        <i class="bi bi-people"></i>
+                                    </span>
                                     <span class="tt-stat-label">Usuarios activos</span>
                                     <span class="tt-stat-value" th:text="${usuariosActivos}">0</span>
                                     <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
@@ -208,7 +310,9 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalTodasOrdenes"
                                         aria-label="Ver detalle de total de órdenes">
-                                    <span class="tt-stat-icon" aria-hidden="true">&#128203;</span>
+                                    <span class="tt-stat-icon" aria-hidden="true">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </span>
                                     <span class="tt-stat-label">Total de órdenes</span>
                                     <span class="tt-stat-value" th:text="${totalOrdenes}">0</span>
                                     <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
@@ -222,7 +326,9 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalPorRecibir"
                                         aria-label="Ver detalle de por recibir">
-                                    <span class="tt-stat-icon" aria-hidden="true">&#128230;</span>
+                                    <span class="tt-stat-icon" aria-hidden="true">
+                                        <i class="bi bi-box-seam"></i>
+                                    </span>
                                     <span class="tt-stat-label">Por recibir</span>
                                     <span class="tt-stat-value" th:text="${ordenesPorRecibir}">0</span>
                                     <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
@@ -236,7 +342,9 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalRecibidas"
                                         aria-label="Ver detalle de recibidas">
-                                    <span class="tt-stat-icon" aria-hidden="true">&#10003;</span>
+                                    <span class="tt-stat-icon" aria-hidden="true">
+                                        <i class="bi bi-check-circle"></i>
+                                    </span>
                                     <span class="tt-stat-label">Recibidas</span>
                                     <span class="tt-stat-value" th:text="${ordenesRecibidas}">0</span>
                                     <span class="tt-stat-detail">Ver detalles <span aria-hidden="true">&rarr;</span></span>
@@ -249,7 +357,9 @@
                             <div class="col-12 col-lg-6 col-xl-5">
                                 <div class="tt-satisfaction-card h-100">
                                     <div class="d-flex align-items-start gap-3">
-                                        <span class="tt-satisfaction-icon" aria-hidden="true">&#9733;</span>
+                                        <span class="tt-satisfaction-icon" aria-hidden="true">
+                                            <i class="bi bi-bar-chart-line"></i>
+                                        </span>
                                         <div class="flex-grow-1">
                                             <p class="tt-section-eyebrow mb-1">EXPERIENCIA DEL CLIENTE</p>
                                             <h5 class="fw-bold mb-2">Estadísticas de satisfacción</h5>
@@ -473,7 +583,9 @@
                         <div class="card border-0 shadow-sm mt-4 tt-activity-card">
                             <div class="card-body p-4">
                                 <div class="d-flex align-items-center gap-3 mb-4">
-                                    <span class="tt-activity-icon" aria-hidden="true">&#128340;</span>
+                                    <span class="tt-activity-icon" aria-hidden="true">
+                                        <i class="bi bi-clock-history"></i>
+                                    </span>
                                     <div>
                                         <h5 class="fw-bold mb-1 tt-activity-title">Actividad reciente</h5>
                                         <p class="text-muted mb-0">Últimas órdenes de reparación registradas.</p>
@@ -494,8 +606,20 @@
                                                 <td class="fw-semibold" th:text="${orden.numeroOrden}">ORD-001</td>
                                                 <td>
                                                     <span class="tt-status-badge"
-                                                          th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' : orden.estadoActual == 'Recibido' ? ' tt-status-received' : orden.estadoActual == 'En reparación' ? ' tt-status-repair' : orden.estadoActual == 'Finalizada' ? ' tt-status-finished' : ' tt-status-other'}"
-                                                          th:text="${orden.estadoActual}">Estado</span>
+                                                          th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' :
+                                                          orden.estadoActual == 'Recibido' ? ' tt-status-received' :
+                                                          orden.estadoActual == 'En diagnóstico' ? ' tt-status-diagnosis' :
+                                                          orden.estadoActual == 'Pendiente de aprobación' ? ' tt-status-approval' :
+                                                          orden.estadoActual == 'Reparación autorizada' ? ' tt-status-authorized' :
+                                                          orden.estadoActual == 'En reparación' ? ' tt-status-repair' :
+                                                          orden.estadoActual == 'Listo para entregar' ? ' tt-status-ready' :
+                                                          orden.estadoActual == 'Pendiente de devolución' ? ' tt-status-return' :
+                                                          orden.estadoActual == 'Entregado' ? ' tt-status-finished' :
+                                                          orden.estadoActual == 'Devuelto sin reparación' ? ' tt-status-returned' :
+                                                          ' tt-status-other'}"
+                                                          th:text="${orden.estadoActual}">
+                                                        Estado
+                                                    </span>
                                                 </td>
                                                 <td class="tt-activity-date" th:text="${#temporals.format(orden.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">09/11/2026 18:00</td>
                                             </tr>
@@ -520,7 +644,9 @@
                         <div class="row g-4">
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">▤</span>
+                                    <span class="tt-role-icon tt-role-icon--violet" aria-hidden="true">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Mis órdenes asignadas</h3>
                                     <p class="tt-role-card-description">Consultá las órdenes de reparación que tenés a cargo.</p>
                                     <a class="tt-role-action" th:href="@{/tecnico/ordenes}">Ver mis órdenes <span aria-hidden="true">→</span></a>
@@ -528,7 +654,9 @@
                             </div>
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">▦</span>
+                                    <span class="tt-role-icon tt-role-icon--peach" aria-hidden="true">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Gestión de citas</h3>
                                     <p class="tt-role-card-description">Confirmá o rechazá las citas de entrega y retiro.</p>
                                     <a class="tt-role-action" th:href="@{/tecnico/citas}">Ver citas <span aria-hidden="true">→</span></a>
@@ -536,7 +664,9 @@
                             </div>
                             <div class="col-md-6 col-xl-4">
                                 <article class="tt-role-card h-100">
-                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">◇</span>
+                                    <span class="tt-role-icon tt-role-icon--blue" aria-hidden="true">
+                                        <i class="bi bi-tools"></i>
+                                    </span>
                                     <h3 class="tt-role-card-title">Servicios disponibles</h3>
                                     <p class="tt-role-card-description">Conocé los servicios de reparación de TecniTrack.</p>
                                     <a class="tt-role-action" th:href="@{/servicios}">Ver servicios <span aria-hidden="true">→</span></a>
@@ -555,6 +685,7 @@
                         </article>
                     </section>
                 </main>
+                <footer th:replace="~{general/fragmentos :: footer}"></footer>
             </div>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

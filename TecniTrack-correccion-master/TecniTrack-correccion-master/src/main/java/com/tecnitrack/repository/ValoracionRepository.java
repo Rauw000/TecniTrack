@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
 
 @Repository
 public interface ValoracionRepository extends JpaRepository<Valoracion, Long> {
@@ -27,5 +28,9 @@ public interface ValoracionRepository extends JpaRepository<Valoracion, Long> {
 
     // Obtener todas las valoraciones
     List<Valoracion> findAllByOrderByFechaValoracionDesc();
+
+    // Calcular el promedio directamente en la base de datos
+    @Query("SELECT AVG(v.calificacion) FROM Valoracion v")
+    Double obtenerPromedioCalificaciones();
 
 }

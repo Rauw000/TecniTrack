@@ -13,23 +13,15 @@
 
     <body class="bg-light tt-inner">
 
-        <nav class="navbar navbar-light bg-white border-bottom py-3">
-            <div class="container">
-                <a class="navbar-brand fw-bold" th:href="@{/inicio}">
-                    TecniTrack
-                </a>
+        <nav th:replace="~{general/fragmentos :: headerTecnico('ordenes')}"></nav>
 
-                <a class="btn btn-outline-secondary"
-                   th:href="@{/tecnico/ordenes}">
-                    Mis órdenes
-                </a>
-            </div>
-        </nav>
-
-        <main class="container py-5">
+        <main class="container-fluid px-3 px-lg-5 py-4">
 
             <div class="mb-4">
-                <h2 class="fw-bold">Órdenes disponibles</h2>
+                <p class="tt-statistics-eyebrow mb-1">
+                    GESTIÓN DE REPARACIONES
+                </p>
+                <h1 class="fw-bold mb-2">Órdenes disponibles</h1>
                 <p class="text-muted">
                     Consultá las órdenes recibidas que todavía
                     no tienen un técnico asignado.
@@ -115,6 +107,8 @@
             </div>
 
         </main>
-
+        <footer th:replace="~{general/fragmentos :: footer}">
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

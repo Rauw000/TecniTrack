@@ -10,20 +10,11 @@
         <link rel="stylesheet" th:href="@{/css/tecnitrack.css}">
     </head>
     <body class="bg-light tt-inner">
-        <nav class="navbar bg-white border-bottom">
-            <div class="container">
-                <a class="navbar-brand fw-bold" th:href="@{/inicio}">
-                    TecniTrack
-                </a>
-                <a class="btn btn-outline-secondary" th:href="@{/inicio}">
-                    Inicio
-                </a>
-            </div>
+        <nav th:replace="~{general/fragmentos :: headerCliente('citas')}">
         </nav>
-        <main class="container py-5">
-            <h2>
-                Mis citas
-            </h2>
+        <main class="container-fluid px-3 px-lg-5 py-4">
+            <p class="tt-statistics-eyebrow mb-1">AGENDA DE SERVICIO</p>
+                <h1 class="h3 fw-bold mb-2">Mis citas</h1>
             <p class="text-muted">
                 Solicitá una cita para entregar o retirar tu equipo.
             </p>
@@ -153,8 +144,15 @@
                                     </td>
                                     <td th:text="${c.orden != null ? c.orden.numeroOrden : '—'}">
                                     </td>
-                                    <td th:text="${c.estado}">
-                                    </td>
+                                    <td><span class="tt-status-badge"
+                              th:classappend="${c.estado == 'Pendiente' ? ' tt-status-approval' :
+                              c.estado == 'Confirmada' ? ' tt-status-received' :
+                              c.estado == 'Asistida' ? ' tt-status-finished' :
+                              c.estado == 'No asistida' ? ' tt-status-returned' :
+                              c.estado == 'Rechazada' ? ' tt-status-returned' :
+                              c.estado == 'Cancelada' ? ' tt-status-other' :
+                              c.estado == 'Reprogramada' ? ' tt-status-repair' : ' tt-status-other'}"
+                              th:text="${c.estado}">Estado</span></td>
                                     <td th:text="${c.motivoRechazo != null ? c.motivoRechazo : '—'}">
                                     </td>
                                     <td>
@@ -307,202 +305,139 @@
 
             </div>
         </main>
-
+        
+        <footer th:replace="~{general/fragmentos :: footer}">
+        </footer>
+        
         <script>
-            const fechaCita = document.getElementById('fechaCita');
-            const fechaHora = document.getElementById('fechaHora');
-            const mensaje = document.getElementById('mensajeHorarios');
-            const boton = document.getElementById('btnSolicitarCita');
-
-            // Impedir seleccionar fechas anteriores
+            // Obtener la fecha mínima permitida
             const hoy = new Date();
 
-            fechaCita.min = [
+            const fechaMinima = [
                 hoy.getFullYear(),
                 String(hoy.getMonth() + 1).padStart(2, '0'),
                 String(hoy.getDate()).padStart(2, '0')
             ].join('-');
 
-            let solicitudActual = 0;
+            // Función reutilizable para consultar horarios
+            function configurarHorarios(fecha, horario, boton,
+                    mensaje = null) {
 
-            fechaCita.addEventListener('change', async function () {
+                fecha.min = fechaMinima;
 
-                const solicitud = ++solicitudActual;
-                const fecha = fechaCita.value;
+                let solicitudActual = 0;
 
-                fechaHora.innerHTML = '';
-                fechaHora.disabled = true;
-                boton.disabled = true;
-
-                if (!fecha) {
-                    fechaHora.add(new Option('Seleccioná una fecha', ''));
-                    mensaje.textContent = 'Seleccioná una fecha.';
-                    return;
+                function mostrarMensaje(texto) {
+                    if (mensaje) {
+                        mensaje.textContent = texto;
+                    }
                 }
 
-                fechaHora.add(new Option('Cargando horarios...', ''));
-                mensaje.textContent = 'Consultando disponibilidad...';
+                fecha.addEventListener('change', async function () {
 
-                try {
+                    const solicitud = ++solicitudActual;
+                    const dia = fecha.value;
 
-                    const respuesta = await fetch(
-                            fechaHora.dataset.url + '?fecha='
-                            + encodeURIComponent(fecha)
-                            );
+                    horario.innerHTML = '';
+                    horario.disabled = true;
+                    boton.disabled = true;
 
-                    if (!respuesta.ok) {
-                        throw new Error('Error al consultar horarios');
-                    }
+                    if (!dia) {
 
-                    const horarios = await respuesta.json();
+                        horario.add(new Option(
+                                'Seleccioná una fecha', ''));
 
-                    // Ignorar respuestas de fechas anteriores
-                    if (solicitud !== solicitudActual) {
+                        mostrarMensaje('Seleccioná una fecha.');
                         return;
                     }
 
-                    fechaHora.innerHTML = '';
+                    horario.add(new Option(
+                            'Cargando horarios...', ''));
 
-                    if (horarios.length === 0) {
+                    mostrarMensaje('Consultando disponibilidad...');
 
-                        fechaHora.add(new Option(
-                                'No hay horarios disponibles', ''));
+                    try {
 
-                        mensaje.textContent =
-                                'Seleccioná otra fecha.';
+                        const respuesta = await fetch(
+                                horario.dataset.url + '?fecha='
+                                + encodeURIComponent(dia));
 
-                        return;
+                        if (!respuesta.ok) {
+                            throw new Error('Error de consulta');
+                        }
+
+                        const horarios = await respuesta.json();
+
+                        // Ignorar respuestas de fechas anteriores
+                        if (solicitud !== solicitudActual) {
+                            return;
+                        }
+
+                        horario.innerHTML = '';
+
+                        if (horarios.length === 0) {
+
+                            horario.add(new Option(
+                                    'No hay horarios disponibles', ''));
+
+                            mostrarMensaje('Seleccioná otra fecha.');
+                            return;
+                        }
+
+                        horario.add(new Option(
+                                'Seleccioná un horario', ''));
+
+                        horarios.forEach(function (hora) {
+
+                            horario.add(new Option(
+                                    hora, dia + 'T' + hora));
+
+                        });
+
+                        horario.disabled = false;
+
+                        mostrarMensaje(
+                                horarios.length + ' horarios disponibles.');
+
+                    } catch (error) {
+
+                        if (solicitud !== solicitudActual) {
+                            return;
+                        }
+
+                        horario.innerHTML = '';
+
+                        horario.add(new Option(
+                                'Error al consultar horarios', ''));
+
+                        mostrarMensaje(
+                                'No se pudieron consultar los horarios.');
                     }
 
-                    fechaHora.add(new Option(
-                            'Seleccioná un horario', ''));
+                });
 
-                    horarios.forEach(function (hora) {
+                horario.addEventListener('change', function () {
+                    boton.disabled = !horario.value;
+                });
+            }
 
-                        fechaHora.add(new Option(
-                                hora, fecha + 'T' + hora));
+            // Configurar formulario de solicitud de citas
+            configurarHorarios(
+                    document.getElementById('fechaCita'),
+                    document.getElementById('fechaHora'),
+                    document.getElementById('btnSolicitarCita'),
+                    document.getElementById('mensajeHorarios')
+                    );
 
-                    });
-
-                    fechaHora.disabled = false;
-
-                    mensaje.textContent =
-                            horarios.length + ' horarios disponibles.';
-
-                } catch (error) {
-
-                    if (solicitud !== solicitudActual) {
-                        return;
-                    }
-
-                    fechaHora.innerHTML = '';
-
-                    fechaHora.add(new Option(
-                            'Error al cargar horarios', ''));
-
-                    mensaje.textContent =
-                            'No se pudieron consultar los horarios.';
-
-                }
-
-            });
-
-            fechaHora.addEventListener('change', function () {
-                boton.disabled = !fechaHora.value;
-            });
-        </script>
-
-        <script>
+            // Configurar formularios de reprogramación
             document.querySelectorAll('.form-reprogramar')
                     .forEach(function (formulario) {
 
-                        const fecha = formulario.querySelector(
-                                '.fecha-reprogramar');
-
-                        const horario = formulario.querySelector(
-                                '.horario-reprogramar');
-
-                        const boton = formulario.querySelector(
-                                '.btn-reprogramar');
-
-                        fecha.min = document.getElementById('fechaCita').min;
-
-                        let solicitudActual = 0;
-
-                        fecha.addEventListener('change', async function () {
-
-                            const solicitud = ++solicitudActual;
-                            const dia = fecha.value;
-
-                            horario.innerHTML = '';
-                            horario.disabled = true;
-                            boton.disabled = true;
-
-                            if (!dia) {
-                                horario.add(new Option(
-                                        'Seleccioná una fecha', ''));
-                                return;
-                            }
-
-                            horario.add(new Option(
-                                    'Cargando horarios...', ''));
-
-                            try {
-
-                                const respuesta = await fetch(
-                                        horario.dataset.url + '?fecha='
-                                        + encodeURIComponent(dia));
-
-                                if (!respuesta.ok) {
-                                    throw new Error('Error de consulta');
-                                }
-
-                                const horarios = await respuesta.json();
-
-                                if (solicitud !== solicitudActual) {
-                                    return;
-                                }
-
-                                horario.innerHTML = '';
-
-                                if (horarios.length === 0) {
-
-                                    horario.add(new Option(
-                                            'No hay horarios disponibles', ''));
-
-                                    return;
-                                }
-
-                                horario.add(new Option(
-                                        'Seleccioná un horario', ''));
-
-                                horarios.forEach(function (hora) {
-
-                                    horario.add(new Option(
-                                            hora, dia + 'T' + hora));
-
-                                });
-
-                                horario.disabled = false;
-
-                            } catch (error) {
-
-                                if (solicitud !== solicitudActual) {
-                                    return;
-                                }
-
-                                horario.innerHTML = '';
-
-                                horario.add(new Option(
-                                        'Error al consultar horarios', ''));
-
-                            }
-
-                        });
-
-                        horario.addEventListener('change', function () {
-                            boton.disabled = !horario.value;
-                        });
+                        configurarHorarios(
+                                formulario.querySelector('.fecha-reprogramar'),
+                                formulario.querySelector('.horario-reprogramar'),
+                                formulario.querySelector('.btn-reprogramar')
+                                );
 
                     });
         </script>

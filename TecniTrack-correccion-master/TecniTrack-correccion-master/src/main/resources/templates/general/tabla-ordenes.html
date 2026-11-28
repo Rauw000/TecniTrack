@@ -29,15 +29,18 @@
                         </td>
 
                         <td>
-                            <span class="badge"
-                                  th:classappend="${orden.estadoActual == 'Por recibir'
-                                  ? 'bg-warning text-dark'
-                                  : (orden.estadoActual == 'Recibido'
-                                  ? 'bg-primary'
-                                  : 'bg-secondary')}"
-                                  th:text="${orden.estadoActual}">
-                                Estado
-                            </span>
+                            <span class="tt-status-badge"
+                              th:classappend="${orden.estadoActual == 'Por recibir' ? ' tt-status-pending' :
+                              orden.estadoActual == 'Recibido' ? ' tt-status-received' :
+                              orden.estadoActual == 'En diagnóstico' ? ' tt-status-diagnosis' :
+                              orden.estadoActual == 'Pendiente de aprobación' ? ' tt-status-approval' :
+                              orden.estadoActual == 'Reparación autorizada' ? ' tt-status-authorized' :
+                              orden.estadoActual == 'En reparación' ? ' tt-status-repair' :
+                              orden.estadoActual == 'Listo para entregar' ? ' tt-status-ready' :
+                              orden.estadoActual == 'Pendiente de devolución' ? ' tt-status-return' :
+                              orden.estadoActual == 'Entregado' ? ' tt-status-finished' :
+                              orden.estadoActual == 'Devuelto sin reparación' ? ' tt-status-returned' : ' tt-status-other'}"
+                              th:text="${orden.estadoActual}">Estado</span>
                         </td>
 
                         <td th:text="${orden.fechaSolicitud != null

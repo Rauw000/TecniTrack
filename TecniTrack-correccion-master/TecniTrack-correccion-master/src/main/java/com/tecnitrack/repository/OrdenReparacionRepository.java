@@ -84,4 +84,12 @@ public interface OrdenReparacionRepository
     List<Object[]> contarOrdenesPorPeriodo(
             @Param("inicio") LocalDateTime inicio,
             @Param("fin") LocalDateTime fin);
+
+    // Contar las órdenes agrupadas por estado
+    @Query("SELECT o.estadoActual, COUNT(o) "
+            + "FROM OrdenReparacion o "
+            + "WHERE o.estadoActual IN :estados "
+            + "GROUP BY o.estadoActual")
+    List<Object[]> contarOrdenesPorEstado(
+            @Param("estados") List<String> estados);
 }

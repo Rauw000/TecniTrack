@@ -189,7 +189,7 @@ public class OrdenReparacionService {
         validarCampo(condicionRecepcion, "La condición física");
         validarCampo(accesorios, "Los accesorios");
 
-        validarLongitud(condicionRecepcion, 2000,
+        validarLongitud(condicionRecepcion, 1000,
                 "La condición física");
         validarLongitud(accesorios, 1000,
                 "Los accesorios");

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <head>
         <meta charset="utf-8"/>
         <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -10,169 +12,184 @@
         <link rel="stylesheet" th:href="@{/css/tecnitrack.css}">
     </head>
     <body class="bg-light tt-inner">
-        <nav class="navbar bg-white border-bottom">
-            <div class="container">
-                <a class="navbar-brand fw-bold" th:href="@{/inicio}">
-                    TecniTrack
-                </a>
-                <a class="btn btn-outline-secondary" th:href="@{/inicio}">
-                    Inicio
-                </a>
-            </div>
+        <!-- Menú del administrador -->
+    <th:block sec:authorize="hasRole('Administrador')">
+
+        <nav th:replace="~{general/fragmentos :: headerAdmin('citas')}">
         </nav>
-        <main class="container py-5">
-            <h2>
-                Gestión de citas
-            </h2>
-            <p class="text-muted">
-                Confirmá o rechazá las solicitudes de los clientes.
-            </p>
-            <div class="alert alert-success" th:if="${exito}" th:text="${exito}">
-            </div>
-            <div class="alert alert-danger" th:if="${error}" th:text="${error}">
-            </div>
-            <div class="card border-0 shadow-sm">
-                <div class="card-body table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th>
-                                    Cliente
-                                </th>
-                                <th>
-                                    Tipo
-                                </th>
-                                <th>
-                                    Orden
-                                </th>
-                                <th>
-                                    Fecha
-                                </th>
-                                <th>
-                                    Motivo
-                                </th>
-                                <th>
-                                    Estado
-                                </th>
-                                <th>
-                                    Acciones
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="c : ${citas}">
-                                <td th:text="${c.cliente.nombre}">
-                                </td>
-                                <td th:text="${c.tipo}">
-                                </td>
-                                <td th:text="${c.orden != null ? c.orden.numeroOrden : '—'}">
-                                </td>
-                                <td th:text="${#temporals.format(c.fechaHora,'dd/MM/yyyy HH:mm')}">
-                                </td>
-                                <td th:text="${c.motivo}">
-                                </td>
-                                <td th:text="${c.estado}">
-                                </td>
-                                <td>
-                                    <div class="d-flex flex-column gap-2" th:if="${c.estado == 'Pendiente'}">
-                                        <form method="post" th:action="@{/{rol}/citas/{id}/decidir(rol=${rolRuta},id=${c.idCita})}">
-                                            <input name="accion" type="hidden" value="confirmar"/>
-                                            <button class="btn btn-success btn-sm">
-                                                Confirmar
-                                            </button>
-                                        </form>
-                                        <form method="post" th:action="@{/{rol}/citas/{id}/decidir(rol=${rolRuta},id=${c.idCita})}">
-                                            <input name="accion" type="hidden" value="rechazar"/>
-                                            <input class="form-control form-control-sm mb-1" maxlength="500" name="motivoRechazo" placeholder="Motivo del rechazo" required=""/>
-                                            <button class="btn btn-outline-danger btn-sm">
-                                                Rechazar
-                                            </button>
-                                        </form>
-                                    </div>
-                                    <!-- Registrar asistencia -->
-                                    <div class="d-flex flex-column gap-2"
-                                         th:if="${c.estado == 'Confirmada'}">
 
-                                        <form method="post"
-                                              th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}">
+    </th:block>
 
-                                            <input type="hidden"
-                                                   name="accion"
-                                                   value="asistio">
+    <!-- Menú del técnico -->
+    <th:block sec:authorize="hasRole('Tecnico')">
 
-                                            <button type="submit"
-                                                    class="btn btn-success btn-sm w-100"
-                                                    th:disabled="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
-                                                Asistió
-                                            </button>
+        <nav th:replace="~{general/fragmentos :: headerTecnico('citas')}">
+        </nav>
 
-                                        </form>
+    </th:block>
+    <main class="container-fluid px-3 px-lg-5 py-4">
+        <p class="tt-statistics-eyebrow mb-1">AGENDA DE SERVICIO</p>
+                <h1 class="h3 fw-bold mb-2">Gestión de citas</h1>
+        <p class="text-muted">
+            Confirmá o rechazá las solicitudes de los clientes.
+        </p>
+        <div class="alert alert-success" th:if="${exito}" th:text="${exito}">
+        </div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}">
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>
+                                Cliente
+                            </th>
+                            <th>
+                                Tipo
+                            </th>
+                            <th>
+                                Orden
+                            </th>
+                            <th>
+                                Fecha
+                            </th>
+                            <th>
+                                Motivo
+                            </th>
+                            <th>
+                                Estado
+                            </th>
+                            <th>
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${citas}">
+                            <td th:text="${c.cliente.nombre}">
+                            </td>
+                            <td th:text="${c.tipo}">
+                            </td>
+                            <td th:text="${c.orden != null ? c.orden.numeroOrden : '—'}">
+                            </td>
+                            <td th:text="${#temporals.format(c.fechaHora,'dd/MM/yyyy HH:mm')}">
+                            </td>
+                            <td th:text="${c.motivo}">
+                            </td>
+                            <td><span class="tt-status-badge"
+                              th:classappend="${c.estado == 'Pendiente' ? ' tt-status-approval' :
+                              c.estado == 'Confirmada' ? ' tt-status-received' :
+                              c.estado == 'Asistida' ? ' tt-status-finished' :
+                              c.estado == 'No asistida' ? ' tt-status-returned' :
+                              c.estado == 'Rechazada' ? ' tt-status-returned' :
+                              c.estado == 'Cancelada' ? ' tt-status-other' :
+                              c.estado == 'Reprogramada' ? ' tt-status-repair' : ' tt-status-other'}"
+                              th:text="${c.estado}">Estado</span></td>
+                            <td>
+                                <div class="d-flex flex-column gap-2" th:if="${c.estado == 'Pendiente'}">
+                                    <form method="post" th:action="@{/{rol}/citas/{id}/decidir(rol=${rolRuta},id=${c.idCita})}">
+                                        <input name="accion" type="hidden" value="confirmar"/>
+                                        <button class="btn btn-success btn-sm">
+                                            Confirmar
+                                        </button>
+                                    </form>
+                                    <form method="post" th:action="@{/{rol}/citas/{id}/decidir(rol=${rolRuta},id=${c.idCita})}">
+                                        <input name="accion" type="hidden" value="rechazar"/>
+                                        <input class="form-control form-control-sm mb-1" maxlength="500" name="motivoRechazo" placeholder="Motivo del rechazo" required=""/>
+                                        <button class="btn btn-outline-danger btn-sm">
+                                            Rechazar
+                                        </button>
+                                    </form>
+                                </div>
+                                <!-- Registrar asistencia -->
+                                <div class="d-flex flex-column gap-2"
+                                     th:if="${c.estado == 'Confirmada'}">
 
-                                        <form method="post"
-                                              th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}"
-                                              onsubmit="return confirm('¿Confirmás que el cliente no asistió?');">
+                                    <form method="post"
+                                          th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}">
 
-                                            <input type="hidden"
-                                                   name="accion"
-                                                   value="noAsistio">
+                                        <input type="hidden"
+                                               name="accion"
+                                               value="asistio">
 
-                                            <button type="submit"
-                                                    class="btn btn-outline-danger btn-sm w-100"
-                                                    th:disabled="${c.fechaHora.plusMinutes(30).isAfter(T(java.time.LocalDateTime).now())}">
-                                                No asistió
-                                            </button>
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm w-100"
+                                                th:disabled="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
+                                            Asistió
+                                        </button>
 
-                                        </form>
+                                    </form>
 
-                                        <small class="text-muted"
-                                               th:if="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
-                                            La cita todavía no ha comenzado.
-                                        </small>
+                                    <form method="post"
+                                          th:action="@{/{rol}/citas/{id}/asistencia(rol=${rolRuta},id=${c.idCita})}"
+                                          onsubmit="return confirm('¿Confirmás que el cliente no asistió?');">
 
-                                    </div>
+                                        <input type="hidden"
+                                               name="accion"
+                                               value="noAsistio">
 
-                                    <!-- Resultado de asistencia -->
-                                    <div th:if="${c.estado == 'Asistida'
-                                         or c.estado == 'No asistida'}">
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm w-100"
+                                                th:disabled="${c.fechaHora.plusMinutes(30).isAfter(T(java.time.LocalDateTime).now())}">
+                                            No asistió
+                                        </button>
 
-                                        <span class="badge"
-                                              th:classappend="${c.estado == 'Asistida'
-                                              ? 'bg-success' : 'bg-danger'}"
-                                              th:text="${c.estado}">
-                                        </span>
+                                    </form>
 
-                                        <div class="small text-muted mt-2"
-                                             th:if="${c.responsableAsistencia != null}">
+                                    <small class="text-muted"
+                                           th:if="${c.fechaHora.isAfter(T(java.time.LocalDateTime).now())}">
+                                        La cita todavía no ha comenzado.
+                                    </small>
 
-                                            Registrado por:
-                                            <span th:text="${c.responsableAsistencia.nombre}"></span>
+                                </div>
 
-                                        </div>
+                                <!-- Resultado de asistencia -->
+                                <div th:if="${c.estado == 'Asistida'
+                                     or c.estado == 'No asistida'}">
 
-                                        <div class="small text-muted"
-                                             th:if="${c.fechaAsistencia != null}"
-                                             th:text="${#temporals.format(c.fechaAsistencia, 'dd/MM/yyyy HH:mm')}">
-                                        </div>
-
-                                    </div>
-
-                                    <!-- Otros estados -->
-                                    <span th:if="${c.estado != 'Pendiente'
-                                          and c.estado != 'Confirmada'
-                                          and c.estado != 'Asistida'
-                                          and c.estado != 'No asistida'}"
-                                          th:text="${c.motivoRechazo != null
-                                          ? c.motivoRechazo : 'Procesada'}">
+                                    <span class="badge"
+                                          th:classappend="${c.estado == 'Asistida'
+                                          ? 'bg-success' : 'bg-danger'}"
+                                          th:text="${c.estado}">
                                     </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <p class="text-muted" th:if="${#lists.isEmpty(citas)}">
-                        No hay citas registradas.
-                    </p>
-                </div>
+
+                                    <div class="small text-muted mt-2"
+                                         th:if="${c.responsableAsistencia != null}">
+
+                                        Registrado por:
+                                        <span th:text="${c.responsableAsistencia.nombre}"></span>
+
+                                    </div>
+
+                                    <div class="small text-muted"
+                                         th:if="${c.fechaAsistencia != null}"
+                                         th:text="${#temporals.format(c.fechaAsistencia, 'dd/MM/yyyy HH:mm')}">
+                                    </div>
+
+                                </div>
+
+                                <!-- Otros estados -->
+                                <span th:if="${c.estado != 'Pendiente'
+                                      and c.estado != 'Confirmada'
+                                      and c.estado != 'Asistida'
+                                      and c.estado != 'No asistida'}"
+                                      th:text="${c.motivoRechazo != null
+                                      ? c.motivoRechazo : 'Procesada'}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" th:if="${#lists.isEmpty(citas)}">
+                    No hay citas registradas.
+                </p>
             </div>
-        </main>
-    </body>
+        </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}">
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+   </body>
 </html>

@@ -17,26 +17,13 @@
     <body class="bg-light tt-inner">
 
         <!-- Barra de navegación -->
-        <nav class="navbar navbar-light bg-white border-bottom py-3">
-            <div class="container">
+        <nav th:replace="~{general/fragmentos :: headerCliente('valoraciones')}"></nav>
 
-                <a class="navbar-brand fw-bold"
-                   th:href="@{/inicio}">
-                    TecniTrack
-                </a>
-
-                <a class="btn btn-outline-secondary btn-sm"
-                   th:href="@{/inicio}">
-                    Volver al inicio
-                </a>
-
-            </div>
-        </nav>
-
-        <main class="container py-5">
+        <main class="container py-4">
 
             <div class="mb-4">
-                <h2 class="fw-bold">Mis valoraciones</h2>
+                <p class="tt-statistics-eyebrow mb-1">EXPERIENCIA DEL CLIENTE</p>
+                <h1 class="h3 fw-bold mb-2">Mis valoraciones</h1>
 
                 <p class="text-muted">
                     Consultá las calificaciones que has realizado
@@ -131,6 +118,8 @@
             </div>
 
         </main>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

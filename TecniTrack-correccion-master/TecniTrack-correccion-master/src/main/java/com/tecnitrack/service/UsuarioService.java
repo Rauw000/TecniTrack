@@ -344,11 +344,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException(
                 "No se encontró el usuario"));
 
-        if (nuevaContrasena == null
-                || nuevaContrasena.length() < 8) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos 8 caracteres");
-        }
+        validarContrasena(nuevaContrasena);
 
         usuario.setContrasenaHash(
                 passwordEncoder.encode(nuevaContrasena));

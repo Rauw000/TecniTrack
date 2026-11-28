@@ -22,18 +22,24 @@
         </header>
 
 
-        <main class="container py-5">
+        <main class="container-fluid px-3 px-lg-5 py-4 tt-statistics">
 
-            <!-- Encabezado -->
+            <!-- Encabezado de estadísticas -->
             <div class="mb-4">
-                <h2 class="fw-bold">
-                    Estadísticas generales
-                </h2>
 
-                <p class="text-muted">
+                <p class="tt-statistics-eyebrow mb-1">
+                    ANÁLISIS Y RENDIMIENTO
+                </p>
+
+                <h1 class="tt-statistics-title mb-2">
+                    Estadísticas generales
+                </h1>
+
+                <p class="text-muted mb-0">
                     Consultá el rendimiento, las órdenes de reparación,
                     las citas y la satisfacción de los clientes.
                 </p>
+
             </div>
 
             <!-- Filtro por período -->
@@ -112,7 +118,7 @@
 
                 <div class="col-md-4">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -131,7 +137,7 @@
 
                 <div class="col-md-4">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -150,7 +156,7 @@
 
                 <div class="col-md-4">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -219,7 +225,7 @@
 
                 <div class="col-md-3">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">Total de citas</h6>
@@ -236,7 +242,7 @@
 
                 <div class="col-md-3">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">Asistidas</h6>
@@ -253,7 +259,7 @@
 
                 <div class="col-md-3">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">No asistidas</h6>
@@ -270,7 +276,7 @@
 
                 <div class="col-md-3">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -345,7 +351,7 @@
 
                 <div class="col-md-6">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -364,7 +370,7 @@
 
                 <div class="col-md-6">
 
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card border-0 shadow-sm h-100 tt-metric-card">
                         <div class="card-body p-4">
 
                             <h6 class="text-muted">
@@ -378,9 +384,11 @@
                                 <span class="fs-5 text-muted">/ 5</span>
                             </h2>
 
-                            <span class="text-warning">
-                                ★★★★★
-                            </span>
+                            <small class="text-muted"
+                                   th:text="${totalValoraciones > 0
+                                   ? 'Escala de 1 a 5 estrellas'
+                                   : 'Todavía no hay valoraciones'}">
+                            </small>
 
                         </div>
                     </div>
@@ -508,6 +516,9 @@
             </div>
 
         </main>
+        <footer th:replace="~{general/fragmentos :: footer}">
+        </footer>
 
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>
